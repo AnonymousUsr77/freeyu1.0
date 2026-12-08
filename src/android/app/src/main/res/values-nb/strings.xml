@@ -8,7 +8,7 @@
 
     <!-- Setup strings -->
     <string name="welcome">Velkommen!</string>
-    <string name="welcome_description">Lær å sette opp &lt;b>yuzu&lt;/b> og hopp inn i emulering.</string>
+    <string name="welcome_description">Lær å sette opp &lt;b>freeyu&lt;/b> og hopp inn i emulering.</string>
     <string name="get_started">Kom i gang</string>
     <string name="keys">Nøkler</string>
     <string name="keys_description">Velg din &lt;b>prod.keys&lt;/b> fil ved å bruke knappen under.</string>
@@ -29,7 +29,7 @@
     <string name="empty_gamelist">Ingen filer ble funnet eller ingen spillkatalog er valgt ennå.</string>
     <string name="search_and_filter_games">Søk og filtrer spill</string>
     <string name="select_games_folder">Velg spillmappe</string>
-    <string name="select_games_folder_description">Gjør det mulig for yuzu å fylle ut spillelisten.</string>
+    <string name="select_games_folder_description">Gjør det mulig for freeyu å fylle ut spillelisten.</string>
     <string name="add_games_warning">Hoppe over valg av spillmappe?</string>
     <string name="add_games_warning_description">Spill vises ikke i Spill-listen hvis en mappe ikke er valgt.</string>
     <string name="add_games_warning_help">https://yuzu-emu.org/help/quickstart/#dumping-games</string>
@@ -44,7 +44,7 @@
     <string name="notifications_description">Gi varslingstillatelse med knappen nedenfor.</string>
     <string name="give_permission">Gi tillatelse</string>
     <string name="notification_warning">Hoppe over å gi tillatelse til varsling?</string>
-    <string name="notification_warning_description">yuzu vil ikke kunne varsle deg om viktig informasjon.</string>
+    <string name="notification_warning_description">freeyu vil ikke kunne varsle deg om viktig informasjon.</string>
     <string name="permission_denied">Tillatelse avslått</string>
     <string name="permission_denied_description">Du har nektet denne tillatelsen for mange ganger, og nå må du gi den manuelt i systeminnstillingene.</string>
     <string name="about">Om</string>
@@ -70,11 +70,11 @@
     <string name="search_recently_added">Nylig lagt til</string>
     <string name="search_retail">Butikkhandel</string>
     <string name="search_homebrew">Homebrew</string>
-    <string name="open_user_folder">Åpne yuzu-mappen</string>
-    <string name="open_user_folder_description">Administrere yuzus interne filer</string>
+    <string name="open_user_folder">Åpne freeyu-mappen</string>
+    <string name="open_user_folder_description">Administrere freeyus interne filer</string>
     <string name="theme_and_color_description">Endre appens utseende</string>
     <string name="no_file_manager">Ingen filbehandler funnet</string>
-    <string name="notification_no_directory_link">Kunne ikke åpne yuzu-katalogen</string>
+    <string name="notification_no_directory_link">Kunne ikke åpne freeyu-katalogen</string>
     <string name="notification_no_directory_link_description">Finn brukermappen manuelt med filbehandlingens sidepanel.</string>
     <string name="manage_save_data">Administrere lagringsdata</string>
     <string name="manage_save_data_description">Lagringsdata funnet. Velg et alternativ nedenfor.</string>
@@ -90,7 +90,7 @@
     <string name="firmware_installed_success">Fastvaren er vellykket installert</string>
     <string name="firmware_installed_failure">Installasjon av fastvare mislyktes</string>
     <string name="share_log">Del feilsøkingslogger</string>
-    <string name="share_log_description">Del yuzus loggfil for å feilsøke problemer</string>
+    <string name="share_log_description">Del freeyus loggfil for å feilsøke problemer</string>
     <string name="share_log_missing">Ingen loggfil funnet</string>
     <string name="install_game_content">Installer spillinnhold</string>
     <string name="install_game_content_description">Installer spilloppdateringer eller DLC</string>
@@ -102,9 +102,9 @@
     <string name="copied_to_clipboard">Kopiert til utklippstavlen</string>
     <string name="about_app_description">En Switch-emulator med åpen kildekode</string>
     <string name="contributors">Bidragsytere</string>
-    <string name="contributors_description">Laget med \u2764 fra yuzu-teamet</string>
+    <string name="contributors_description">Laget med \u2764 fra freeyu-teamet</string>
     <string name="contributors_link">https://github.com/yuzu-emu/yuzu/graphs/contributors</string>
-    <string name="licenses_description">Prosjekter som gjør yuzu for Android mulig</string>
+    <string name="licenses_description">Prosjekter som gjør freeyu for Android mulig</string>
     <string name="build">Bygg</string>
     <string name="support_link">https://discord.gg/u77vRWY</string>
     <string name="website_link">https://yuzu-emu.org/</string>

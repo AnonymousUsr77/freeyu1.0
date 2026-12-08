@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2021 yuzu Emulator Project
+SPDX-License-Identifier: CC0-1.0
+-->
+
+<component type="desktop-application">
+  <id>org.freeyu.freeyu</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>freeyu</name>
+  <summary>Nintendo Switch emulator</summary>
+  <description>
+    <p>freeyu is a free, open-source Nintendo Switch emulator. It is a community continuation of the yuzu emulator.</p>
+    <p>The emulator is capable of running most commercial games at full speed, provided you meet the necessary hardware requirements.</p>
+  </description>
+  <categories>
+    <category>Game</category>
+    <category>Emulator</category>
+  </categories>
+  <keywords>
+    <keyword>switch</keyword>
+    <keyword>emulator</keyword>
+  </keywords>
+  <launchable type="desktop-id">org.freeyu.freeyu.desktop</launchable>
+  <provides>
+    <binary>freeyu</binary>
+    <binary>freeyu-cmd</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>gamepad</control>
+  </supports>
+  <requires>
+    <memory>8192</memory>
+  </requires>
+  <recommends>
+    <memory>16384</memory>
+  </recommends>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer_name>freeyu Emulator Team</developer_name>
+  <content_rating type="oars-1.0"/>
+</component>

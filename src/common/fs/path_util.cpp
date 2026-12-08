@@ -56,10 +56,10 @@ namespace fs = std::filesystem;
 
 /**
  * The PathManagerImpl is a singleton allowing to manage the mapping of
- * YuzuPath enums to real filesystem paths.
- * This class provides 2 functions: GetYuzuPathImpl and SetYuzuPathImpl.
- * These are used by GetYuzuPath and SetYuzuPath respectively to get or modify
- * the path mapped by the YuzuPath enum.
+ * FreeyuPath enums to real filesystem paths.
+ * This class provides 2 functions: GetFreeyuPathImpl and SetFreeyuPathImpl.
+ * These are used by GetFreeyuPath and SetFreeyuPath respectively to get or modify
+ * the path mapped by the FreeyuPath enum.
  */
 class PathManagerImpl {
 public:
@@ -75,62 +75,73 @@ public:
     PathManagerImpl(PathManagerImpl&&) = delete;
     PathManagerImpl& operator=(PathManagerImpl&&) = delete;
 
-    [[nodiscard]] const fs::path& GetYuzuPathImpl(YuzuPath yuzu_path) {
-        return yuzu_paths.at(yuzu_path);
+    [[nodiscard]] const fs::path& GetFreeyuPathImpl(FreeyuPath freeyu_path) {
+        return freeyu_paths.at(freeyu_path);
     }
 
-    void SetYuzuPathImpl(YuzuPath yuzu_path, const fs::path& new_path) {
-        yuzu_paths.insert_or_assign(yuzu_path, new_path);
+    void SetFreeyuPathImpl(FreeyuPath freeyu_path, const fs::path& new_path) {
+        freeyu_paths.insert_or_assign(freeyu_path, new_path);
     }
 
-    void Reinitialize(fs::path yuzu_path = {}) {
-        fs::path yuzu_path_cache;
-        fs::path yuzu_path_config;
+    /// Returns base/freeyu, or base/yuzu when only a yuzu directory exists there,
+    /// so that keys, saves and installed content from yuzu keep working.
+    [[nodiscard]] static fs::path PickDataDirectory(const fs::path& base) {
+        const auto freeyu_dir = base / FREEYU_DIR;
+        const auto legacy_dir = base / LEGACY_YUZU_DIR;
+        if (!Exists(freeyu_dir) && IsDir(legacy_dir)) {
+            return legacy_dir;
+        }
+        return freeyu_dir;
+    }
+
+    void Reinitialize(fs::path freeyu_path = {}) {
+        fs::path freeyu_path_cache;
+        fs::path freeyu_path_config;
 
 #ifdef _WIN32
-#ifdef YUZU_ENABLE_PORTABLE
-        yuzu_path = GetExeDirectory() / PORTABLE_DIR;
+#ifdef FREEYU_ENABLE_PORTABLE
+        freeyu_path = GetExeDirectory() / PORTABLE_DIR;
 #endif
-        if (!IsDir(yuzu_path)) {
-            yuzu_path = GetAppDataRoamingDirectory() / YUZU_DIR;
+        if (!IsDir(freeyu_path)) {
+            freeyu_path = PickDataDirectory(GetAppDataRoamingDirectory());
         }
 
-        yuzu_path_cache = yuzu_path / CACHE_DIR;
-        yuzu_path_config = yuzu_path / CONFIG_DIR;
+        freeyu_path_cache = freeyu_path / CACHE_DIR;
+        freeyu_path_config = freeyu_path / CONFIG_DIR;
 #elif ANDROID
-        ASSERT(!yuzu_path.empty());
-        yuzu_path_cache = yuzu_path / CACHE_DIR;
-        yuzu_path_config = yuzu_path / CONFIG_DIR;
+        ASSERT(!freeyu_path.empty());
+        freeyu_path_cache = freeyu_path / CACHE_DIR;
+        freeyu_path_config = freeyu_path / CONFIG_DIR;
 #else
-#ifdef YUZU_ENABLE_PORTABLE
-        yuzu_path = GetCurrentDir() / PORTABLE_DIR;
+#ifdef FREEYU_ENABLE_PORTABLE
+        freeyu_path = GetCurrentDir() / PORTABLE_DIR;
 #endif
-        if (Exists(yuzu_path) && IsDir(yuzu_path)) {
-            yuzu_path_cache = yuzu_path / CACHE_DIR;
-            yuzu_path_config = yuzu_path / CONFIG_DIR;
+        if (Exists(freeyu_path) && IsDir(freeyu_path)) {
+            freeyu_path_cache = freeyu_path / CACHE_DIR;
+            freeyu_path_config = freeyu_path / CONFIG_DIR;
         } else {
-            yuzu_path = GetDataDirectory("XDG_DATA_HOME") / YUZU_DIR;
-            yuzu_path_cache = GetDataDirectory("XDG_CACHE_HOME") / YUZU_DIR;
-            yuzu_path_config = GetDataDirectory("XDG_CONFIG_HOME") / YUZU_DIR;
+            freeyu_path = PickDataDirectory(GetDataDirectory("XDG_DATA_HOME"));
+            freeyu_path_cache = PickDataDirectory(GetDataDirectory("XDG_CACHE_HOME"));
+            freeyu_path_config = PickDataDirectory(GetDataDirectory("XDG_CONFIG_HOME"));
         }
 #endif
 
-        GenerateYuzuPath(YuzuPath::YuzuDir, yuzu_path);
-        GenerateYuzuPath(YuzuPath::AmiiboDir, yuzu_path / AMIIBO_DIR);
-        GenerateYuzuPath(YuzuPath::CacheDir, yuzu_path_cache);
-        GenerateYuzuPath(YuzuPath::ConfigDir, yuzu_path_config);
-        GenerateYuzuPath(YuzuPath::CrashDumpsDir, yuzu_path / CRASH_DUMPS_DIR);
-        GenerateYuzuPath(YuzuPath::DumpDir, yuzu_path / DUMP_DIR);
-        GenerateYuzuPath(YuzuPath::KeysDir, yuzu_path / KEYS_DIR);
-        GenerateYuzuPath(YuzuPath::LoadDir, yuzu_path / LOAD_DIR);
-        GenerateYuzuPath(YuzuPath::LogDir, yuzu_path / LOG_DIR);
-        GenerateYuzuPath(YuzuPath::NANDDir, yuzu_path / NAND_DIR);
-        GenerateYuzuPath(YuzuPath::PlayTimeDir, yuzu_path / PLAY_TIME_DIR);
-        GenerateYuzuPath(YuzuPath::ScreenshotsDir, yuzu_path / SCREENSHOTS_DIR);
-        GenerateYuzuPath(YuzuPath::SDMCDir, yuzu_path / SDMC_DIR);
-        GenerateYuzuPath(YuzuPath::ShaderDir, yuzu_path / SHADER_DIR);
-        GenerateYuzuPath(YuzuPath::TASDir, yuzu_path / TAS_DIR);
-        GenerateYuzuPath(YuzuPath::IconsDir, yuzu_path / ICONS_DIR);
+        GenerateFreeyuPath(FreeyuPath::FreeyuDir, freeyu_path);
+        GenerateFreeyuPath(FreeyuPath::AmiiboDir, freeyu_path / AMIIBO_DIR);
+        GenerateFreeyuPath(FreeyuPath::CacheDir, freeyu_path_cache);
+        GenerateFreeyuPath(FreeyuPath::ConfigDir, freeyu_path_config);
+        GenerateFreeyuPath(FreeyuPath::CrashDumpsDir, freeyu_path / CRASH_DUMPS_DIR);
+        GenerateFreeyuPath(FreeyuPath::DumpDir, freeyu_path / DUMP_DIR);
+        GenerateFreeyuPath(FreeyuPath::KeysDir, freeyu_path / KEYS_DIR);
+        GenerateFreeyuPath(FreeyuPath::LoadDir, freeyu_path / LOAD_DIR);
+        GenerateFreeyuPath(FreeyuPath::LogDir, freeyu_path / LOG_DIR);
+        GenerateFreeyuPath(FreeyuPath::NANDDir, freeyu_path / NAND_DIR);
+        GenerateFreeyuPath(FreeyuPath::PlayTimeDir, freeyu_path / PLAY_TIME_DIR);
+        GenerateFreeyuPath(FreeyuPath::ScreenshotsDir, freeyu_path / SCREENSHOTS_DIR);
+        GenerateFreeyuPath(FreeyuPath::SDMCDir, freeyu_path / SDMC_DIR);
+        GenerateFreeyuPath(FreeyuPath::ShaderDir, freeyu_path / SHADER_DIR);
+        GenerateFreeyuPath(FreeyuPath::TASDir, freeyu_path / TAS_DIR);
+        GenerateFreeyuPath(FreeyuPath::IconsDir, freeyu_path / ICONS_DIR);
     }
 
 private:
@@ -140,13 +151,13 @@ private:
 
     ~PathManagerImpl() = default;
 
-    void GenerateYuzuPath(YuzuPath yuzu_path, const fs::path& new_path) {
+    void GenerateFreeyuPath(FreeyuPath freeyu_path, const fs::path& new_path) {
         void(FS::CreateDir(new_path));
 
-        SetYuzuPathImpl(yuzu_path, new_path);
+        SetFreeyuPathImpl(freeyu_path, new_path);
     }
 
-    std::unordered_map<YuzuPath, fs::path> yuzu_paths;
+    std::unordered_map<FreeyuPath, fs::path> freeyu_paths;
 };
 
 bool ValidatePath(const fs::path& path) {
@@ -230,22 +241,22 @@ void SetAppDirectory(const std::string& app_directory) {
     PathManagerImpl::GetInstance().Reinitialize(app_directory);
 }
 
-const fs::path& GetYuzuPath(YuzuPath yuzu_path) {
-    return PathManagerImpl::GetInstance().GetYuzuPathImpl(yuzu_path);
+const fs::path& GetFreeyuPath(FreeyuPath freeyu_path) {
+    return PathManagerImpl::GetInstance().GetFreeyuPathImpl(freeyu_path);
 }
 
-std::string GetYuzuPathString(YuzuPath yuzu_path) {
-    return PathToUTF8String(GetYuzuPath(yuzu_path));
+std::string GetFreeyuPathString(FreeyuPath freeyu_path) {
+    return PathToUTF8String(GetFreeyuPath(freeyu_path));
 }
 
-void SetYuzuPath(YuzuPath yuzu_path, const fs::path& new_path) {
+void SetFreeyuPath(FreeyuPath freeyu_path, const fs::path& new_path) {
     if (!FS::IsDir(new_path)) {
         LOG_ERROR(Common_Filesystem, "Filesystem object at new_path={} is not a directory",
                   PathToUTF8String(new_path));
         return;
     }
 
-    PathManagerImpl::GetInstance().SetYuzuPathImpl(yuzu_path, new_path);
+    PathManagerImpl::GetInstance().SetFreeyuPathImpl(freeyu_path, new_path);
 }
 
 #ifdef _WIN32

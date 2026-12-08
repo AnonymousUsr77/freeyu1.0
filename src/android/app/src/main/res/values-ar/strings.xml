@@ -110,8 +110,8 @@
     <string name="install_game_content_help_link">https://yuzu-emu.org/help/quickstart/#dumping-installed-updates</string>
     <string name="custom_driver_not_supported">برامج التشغيل المخصصة غير مدعومة</string>
     <string name="custom_driver_not_supported_description">تحميل برنامج التشغيل المخصص غير معتمد حاليًا لهذا الجهاز.\nحدد هذا الخيار مرة أخرى في المستقبل لمعرفة ما إذا تمت إضافة الدعم!</string>
-    <string name="manage_yuzu_data">إدارة بيانات يوزو</string>
-    <string name="manage_yuzu_data_description">استيراد/تصدير فيرموير والمفاتيح وبيانات المستخدم والمزيد</string>
+    <string name="manage_freeyu_data">إدارة بيانات يوزو</string>
+    <string name="manage_freeyu_data_description">استيراد/تصدير فيرموير والمفاتيح وبيانات المستخدم والمزيد</string>
     <string name="share_save_file">مشاركة ملف الحفظ</string>
     <string name="export_save_failed">فشل تصدير الحفظ</string>
     <string name="game_folders">مجلدات اللعبة</string>
@@ -145,7 +145,7 @@
     <string name="exporting_user_data">جاري تصدير بيانات المستخدم</string>
     <string name="importing_user_data">جاري استيراد بيانات المستخدم</string>
     <string name="import_user_data">استيراد بيانات المستخدم</string>
-    <string name="invalid_yuzu_backup">نسخة احتياطية يوزو غير صالحة</string>
+    <string name="invalid_freeyu_backup">نسخة احتياطية يوزو غير صالحة</string>
     <string name="user_data_export_success">تم تصدير بيانات المستخدم بنجاح</string>
     <string name="user_data_import_success">تم استيراد بيانات المستخدم بنجاح</string>
     <string name="user_data_export_cancelled">تم إلغاء التصدير</string>

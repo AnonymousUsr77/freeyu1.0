@@ -32,11 +32,11 @@ void SinkStream::AppendBuffer(SinkBuffer& buffer, std::span<s16> samples) {
     constexpr s32 min{std::numeric_limits<s16>::min()};
     constexpr s32 max{std::numeric_limits<s16>::max()};
 
-    auto yuzu_volume{Settings::Volume()};
-    if (yuzu_volume > 1.0f) {
-        yuzu_volume = 0.6f + 20 * std::log10(yuzu_volume);
+    auto freeyu_volume{Settings::Volume()};
+    if (freeyu_volume > 1.0f) {
+        freeyu_volume = 0.6f + 20 * std::log10(freeyu_volume);
     }
-    auto volume{system_volume * device_volume * yuzu_volume};
+    auto volume{system_volume * device_volume * freeyu_volume};
 
     if (system_channels == 6 && device_channels == 2) {
         // We're given 6 channels, but our device only outputs 2, so downmix.

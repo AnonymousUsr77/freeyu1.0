@@ -298,8 +298,8 @@ private:
 namespace ResultImpl {
 template <auto EvaluateResult, class F>
 class ScopedResultGuard {
-    YUZU_NON_COPYABLE(ScopedResultGuard);
-    YUZU_NON_MOVEABLE(ScopedResultGuard);
+    FREEYU_NON_COPYABLE(ScopedResultGuard);
+    FREEYU_NON_MOVEABLE(ScopedResultGuard);
 
 private:
     Result& m_ref;
