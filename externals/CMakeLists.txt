@@ -151,7 +151,8 @@ if (YUZU_USE_BUNDLED_FFMPEG)
 endif()
 
 # Vulkan-Headers
-if (YUZU_USE_EXTERNAL_VULKAN_HEADERS)
+# (added early from the top-level CMakeLists.txt so that it wins over Qt's lookup)
+if (YUZU_USE_EXTERNAL_VULKAN_HEADERS AND NOT TARGET Vulkan::Headers)
     add_subdirectory(Vulkan-Headers)
 endif()
 

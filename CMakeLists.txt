@@ -308,6 +308,11 @@ find_package(zstd 1.5 REQUIRED)
 
 if (NOT YUZU_USE_EXTERNAL_VULKAN_HEADERS)
     find_package(VulkanHeaders 1.3.274 REQUIRED)
+else()
+    # Add the bundled Vulkan-Headers before Qt is searched for: Qt6Gui pulls in
+    # the system Vulkan package, which would otherwise claim the Vulkan::Headers
+    # target first and break the configure step on modern distributions.
+    add_subdirectory(externals/Vulkan-Headers EXCLUDE_FROM_ALL)
 endif()
 
 if (NOT YUZU_USE_EXTERNAL_VULKAN_UTILITY_LIBRARIES)
