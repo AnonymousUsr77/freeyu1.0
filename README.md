@@ -78,6 +78,13 @@ the `FREEYU_*` one instead (for example `-DFREEYU_USE_BUNDLED_VCPKG=ON`).
 * [Building for Linux](https://github.com/yuzu-mirror/yuzu/wiki/Building-For-Linux)
 * Android: open `src/android` in Android Studio, or run `./gradlew assembleMainlineRelease` there.
 
+### Downloads
+
+Every GitHub Actions run of the `build` workflow uploads a Linux tarball and an
+Android APK (`freeyu-android-arm64`). Open the run on the repository's
+**Actions** tab and download them under **Artifacts**. On Android, unzip the
+download and install the APK (allow installing from unknown sources).
+
 ## iPhone and iPad
 
 iOS support is planned but not started. [docs/IOS.md](docs/IOS.md) explains what

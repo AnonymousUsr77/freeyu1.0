@@ -70,3 +70,50 @@ jobs:
         with:
           name: freeyu-linux-x86_64
           path: freeyu-linux-x86_64.tar.gz
+
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ccache glslang-tools
+
+      - name: Set up caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.cache/ccache
+          key: ${{ runner.os }}-android-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-android-
+
+      - name: Build APK
+        working-directory: src/android
+        env:
+          NDK_CCACHE: /usr/bin/ccache
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleMainlineRelease
+
+      - name: Package
+        run: |
+          cp src/android/app/build/outputs/apk/mainline/release/app-mainline-release.apk freeyu-android-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freeyu-android-arm64
+          path: freeyu-android-arm64.apk
