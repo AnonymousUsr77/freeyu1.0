@@ -8,7 +8,7 @@
 
     <!-- Setup strings -->
     <string name="welcome">ようこそ!</string>
-    <string name="welcome_description">&lt;b>yuzu&lt;/b> のセットアップ方法を学び、エミュレーションに飛び込みましょう。</string>
+    <string name="welcome_description">&lt;b>freeyu&lt;/b> のセットアップ方法を学び、エミュレーションに飛び込みましょう。</string>
     <string name="get_started">はじめる</string>
     <string name="keys">キー</string>
     <string name="keys_description">下のボタンから &lt;b>prod.keys&lt;/b> ファイルを選択してください。</string>
@@ -31,7 +31,7 @@
     <string name="empty_gamelist">ファイルが存在しないかゲームフォルダが選択されていません。</string>
     <string name="search_and_filter_games">ゲームの検索と絞り込み</string>
     <string name="select_games_folder">ゲームフォルダ</string>
-    <string name="select_games_folder_description">ゲームをyuzuのゲームリストに追加します</string>
+    <string name="select_games_folder_description">ゲームをfreeyuのゲームリストに追加します</string>
     <string name="add_games_warning">ゲームフォルダの選択をスキップしますか?</string>
     <string name="add_games_warning_description">フォルダを選択しないと、ゲームがリストに表示されません。</string>
     <string name="add_games_warning_help">https://yuzu-emu.org/help/quickstart/#dumping-games</string>
@@ -47,7 +47,7 @@
     <string name="notifications_description">下のボタンで通知を許可してください。</string>
     <string name="give_permission">許可</string>
     <string name="notification_warning">通知の許可をスキップしますか？</string>
-    <string name="notification_warning_description">yuzuは重要なお知らせを通知できません。</string>
+    <string name="notification_warning_description">freeyuは重要なお知らせを通知できません。</string>
     <string name="permission_denied">権限が拒否されました</string>
     <string name="permission_denied_description">この権限を複数回拒否したため、設定から手動で許可する必要があります。</string>
     <string name="about">情報</string>
@@ -75,11 +75,11 @@
     <string name="search_recently_added">最近追加された</string>
     <string name="search_retail">製品版</string>
     <string name="search_homebrew">自作</string>
-    <string name="open_user_folder">yuzu フォルダを開く</string>
-    <string name="open_user_folder_description">yuzu内部のファイルを管理します</string>
+    <string name="open_user_folder">freeyu フォルダを開く</string>
+    <string name="open_user_folder_description">freeyu内部のファイルを管理します</string>
     <string name="theme_and_color_description">アプリの見た目を変更</string>
     <string name="no_file_manager">ファイルマネージャーが見つかりませんでした</string>
-    <string name="notification_no_directory_link">yuzuのディレクトリを開けません</string>
+    <string name="notification_no_directory_link">freeyuのディレクトリを開けません</string>
     <string name="notification_no_directory_link_description">ファイルマネージャのサイドパネルでユーザーフォルダを手動で探してください。</string>
     <string name="manage_save_data">セーブデータ</string>
     <string name="manage_save_data_description">セーブデータが見つかりました。操作を選択してください。</string>
@@ -97,7 +97,7 @@
     <string name="firmware_installed_success">インストールが完了しました</string>
     <string name="firmware_installed_failure">インストール失敗</string>
     <string name="share_log">デバッグログ</string>
-    <string name="share_log_description">yuzuのログファイルを共有して問題をデバッグします</string>
+    <string name="share_log_description">freeyuのログファイルを共有して問題をデバッグします</string>
     <string name="share_log_missing">ログが見つかりません</string>
     <string name="install_game_content">追加コンテンツ</string>
     <string name="install_game_content_description">更新データやDLCをインストールします</string>
@@ -109,7 +109,7 @@
     <string name="install_game_content_success_overwrite">%1$d の上書きに成功しました</string>
     <string name="install_game_content_help_link">https://yuzu-emu.org/help/quickstart/#dumping-installed-updates</string>
     <string name="custom_driver_not_supported">カスタムドライバはサポートされていません</string>
-    <string name="manage_yuzu_data">yuzu データを管理</string>
+    <string name="manage_freeyu_data">freeyu データを管理</string>
     <string name="share_save_file">セーブファイルを共有</string>
     <string name="keys_missing_help">https://yuzu-emu.org/help/quickstart/#dumping-decryption-keys</string>
 
@@ -121,9 +121,9 @@
     <string name="copied_to_clipboard">クリップボードにコピーしました</string>
     <string name="about_app_description">オープンソースのSwitchエミュレータ</string>
     <string name="contributors">貢献者</string>
-    <string name="contributors_description">yuzuチームの\u2764で作られた</string>
+    <string name="contributors_description">freeyuチームの\u2764で作られた</string>
     <string name="contributors_link">https://github.com/yuzu-emu/yuzu/graphs/contributors</string>
-    <string name="licenses_description">yuzu for Androidの作成を可能にしたプロジェクト</string>
+    <string name="licenses_description">freeyu for Androidの作成を可能にしたプロジェクト</string>
     <string name="build">ビルド</string>
     <string name="user_data">ユーザデータ</string>
     <string name="exporting_user_data">ユーザデータをエクスポート中...</string>

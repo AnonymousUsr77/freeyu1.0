@@ -11,7 +11,7 @@ namespace Service::JIT {
 
 class CodeMemory {
 public:
-    YUZU_NON_COPYABLE(CodeMemory);
+    FREEYU_NON_COPYABLE(CodeMemory);
 
     explicit CodeMemory() = default;
 

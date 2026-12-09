@@ -3,7 +3,7 @@ description: File a bug report
 body:
   - type: markdown
     attributes:
-      value: Tech support does not belong here. You should only file an issue here if you think you have experienced an actual bug with yuzu.
+      value: Tech support does not belong here. You should only file an issue here if you think you have experienced an actual bug with freeyu.
   - type: checkboxes
     attributes:
       label: Is there an existing issue for this?
@@ -15,7 +15,7 @@ body:
     attributes:
       label: Affected Build(s)
       description: List the affected build(s) that this issue applies to.
-      placeholder: Mainline 1234 / Early Access 1234
+      placeholder: Release tag or commit hash (shown in the title bar)
     validations:
       required: true
   - type: textarea

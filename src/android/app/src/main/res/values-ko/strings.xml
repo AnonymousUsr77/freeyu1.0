@@ -8,7 +8,7 @@
 
     <!-- Setup strings -->
     <string name="welcome">환영합니다!</string>
-    <string name="welcome_description">&lt;b>yuzu&lt;/b>를 설정하고 에뮬레이션을 시작하세요.</string>
+    <string name="welcome_description">&lt;b>freeyu&lt;/b>를 설정하고 에뮬레이션을 시작하세요.</string>
     <string name="get_started">시작하기</string>
     <string name="keys">키 설정</string>
     <string name="keys_description">아래 버튼으로 &lt;b>prod.keys&lt;/b> 파일을 선택합니다.</string>
@@ -32,7 +32,7 @@
     <string name="search_and_filter_games">게임 검색 및 필터링</string>
     <string name="select_games_folder">게임 폴더 선택</string>
     <string name="manage_game_folders">게임 폴더 관리</string>
-    <string name="select_games_folder_description">yuzu에 게임 목록 추가하기</string>
+    <string name="select_games_folder_description">freeyu에 게임 목록 추가하기</string>
     <string name="add_games_warning">게임 폴더 선택을 건너뛰겠습니까?</string>
     <string name="add_games_warning_description">폴더를 선택하지 않으면 게임 목록에 게임이 표시되지 않습니다.</string>
     <string name="add_games_warning_help">https://yuzu-emu.org/help/quickstart/#dumping-games</string>
@@ -48,7 +48,7 @@
     <string name="notifications_description">아래 버튼으로 알림 권한을 부여합니다.</string>
     <string name="give_permission">알림 켜기</string>
     <string name="notification_warning">알림을 끄겠습니까?</string>
-    <string name="notification_warning_description">yuzu가 중요한 정보를 알려드리지 않습니다.</string>
+    <string name="notification_warning_description">freeyu가 중요한 정보를 알려드리지 않습니다.</string>
     <string name="permission_denied">권한 거부됨</string>
     <string name="permission_denied_description">권한 허용을 너무 많이 거부하여 시스템 설정에서 수동으로 권한을 부여해야 합니다.</string>
     <string name="about">정보</string>
@@ -76,11 +76,11 @@
     <string name="search_recently_added">최근 추가</string>
     <string name="search_retail">패키지</string>
     <string name="search_homebrew">홈브류</string>
-    <string name="open_user_folder">yuzu 폴더 열기</string>
-    <string name="open_user_folder_description">yuzu의 내부 파일 관리</string>
+    <string name="open_user_folder">freeyu 폴더 열기</string>
+    <string name="open_user_folder_description">freeyu의 내부 파일 관리</string>
     <string name="theme_and_color_description">앱 디자인 편집</string>
     <string name="no_file_manager">파일 관리자를 찾을 수 없음</string>
-    <string name="notification_no_directory_link">yuzu 디렉터리를 열 수 없음</string>
+    <string name="notification_no_directory_link">freeyu 디렉터리를 열 수 없음</string>
     <string name="notification_no_directory_link_description">파일 관리자의 사이드 패널에서 사용자 폴더를 수동으로 찾아주세요.</string>
     <string name="manage_save_data">세이브 데이터 관리</string>
     <string name="manage_save_data_description">세이브 데이터를 발견했습니다. 아래에서 옵션을 선택하세요.</string>
@@ -101,7 +101,7 @@
     <string name="firmware_installed_failure">펌웨어 설치 실패</string>
     <string name="firmware_installed_failure_description">펌웨어 NCA 파일이 ZIP 파일의 루트 디렉토리에 위치한지 확인하고 다시 시도하세요.</string>
     <string name="share_log">디버그 로그 공유</string>
-    <string name="share_log_description">문제 해결을 위한 yuzu 로그 파일 공유</string>
+    <string name="share_log_description">문제 해결을 위한 freeyu 로그 파일 공유</string>
     <string name="share_log_missing">로그 파일을 찾을 수 없습니다.</string>
     <string name="install_game_content">게임 콘텐츠 설치</string>
     <string name="install_game_content_description">게임 업데이트 또는 DLC 설치</string>
@@ -117,8 +117,8 @@
     <string name="install_game_content_help_link">https://yuzu-emu.org/help/quickstart/#dumping-installed-updates</string>
     <string name="custom_driver_not_supported">사용자 지정 드라이버는 지원하지 않습니다.</string>
     <string name="custom_driver_not_supported_description">이 장치의 사용자 지정 드라이버 로딩은 현재 지원하지 않습니다.\n나중에 이 옵션을 확인하면 지원이 추가되었는지 확인할 수 있습니다.</string>
-    <string name="manage_yuzu_data">yuzu 데이터 관리</string>
-    <string name="manage_yuzu_data_description">펌웨어, 키 값, 유저 데이터 등을 가져오기 또는 내보내기</string>
+    <string name="manage_freeyu_data">freeyu 데이터 관리</string>
+    <string name="manage_freeyu_data_description">펌웨어, 키 값, 유저 데이터 등을 가져오기 또는 내보내기</string>
     <string name="share_save_file">세이브 파일 공유</string>
     <string name="export_save_failed">세이브 내보내기 실패</string>
     <string name="game_folders">게임 폴더</string>
@@ -162,16 +162,16 @@
     <string name="copied_to_clipboard">클립보드에 복사되었습니다.</string>
     <string name="about_app_description">오픈 소스 Switch 에뮬레이터</string>
     <string name="contributors">기여자</string>
-    <string name="contributors_description">yuzu 팀의 \u2764로 제작</string>
+    <string name="contributors_description">freeyu 팀의 \u2764로 제작</string>
     <string name="contributors_link">https://github.com/yuzu-emu/yuzu/graphs/contributors</string>
-    <string name="licenses_description">Android용 yuzu를 가능하게 하는 프로젝트</string>
+    <string name="licenses_description">Android용 freeyu를 가능하게 하는 프로젝트</string>
     <string name="build">빌드</string>
     <string name="user_data">유저 데이터</string>
     <string name="user_data_description">모든 앱 데이터를 가져오거나 내보냅니다.\n\n유저 데이터를 가져올 경우 현재의 모든 데이터는 삭제됩니다.</string>
     <string name="exporting_user_data">유저 데이터 내보내는 중...</string>
     <string name="importing_user_data">유저 데이터 가져오는 중...</string>
     <string name="import_user_data">유저 데이터 가져오기</string>
-    <string name="invalid_yuzu_backup">올바르지 않은 yuzu 백업 파일</string>
+    <string name="invalid_freeyu_backup">올바르지 않은 freeyu 백업 파일</string>
     <string name="user_data_export_success">유저 데이터를 내보냈습니다.</string>
     <string name="user_data_import_success">유저 데이터를 가져왔습니다.</string>
     <string name="user_data_export_cancelled">내보내기 취소됨</string>

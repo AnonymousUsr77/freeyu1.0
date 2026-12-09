@@ -1,0 +1,119 @@
+# SPDX-FileCopyrightText: 2026 freeyu contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+name: build
+
+on:
+  push:
+    branches: [ master ]
+    tags: [ "*" ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (Qt 6)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ccache cmake ninja-build pkg-config nasm glslang-tools \
+            libboost-context-dev libboost-dev libfmt-dev liblz4-dev libzstd-dev \
+            nlohmann-json3-dev libopus-dev libssl-dev libusb-1.0-0-dev catch2 \
+            libavcodec-dev libavfilter-dev libavutil-dev libswscale-dev libva-dev \
+            libsdl2-dev libgl-dev libxkbcommon-dev zlib1g-dev libenet-dev libsimpleini-dev \
+            qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools
+
+      - name: Set up ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ${{ runner.os }}-ccache-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-ccache-
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DENABLE_QT6=ON \
+            -DENABLE_QT_TRANSLATION=ON \
+            -DFREEYU_USE_BUNDLED_FFMPEG=OFF \
+            -DFREEYU_TESTS=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package
+        run: |
+          mkdir -p artifacts/freeyu-linux
+          cp build/bin/freeyu build/bin/freeyu-cmd build/bin/freeyu-room artifacts/freeyu-linux/
+          cp LICENSE.txt README.md artifacts/freeyu-linux/
+          tar -C artifacts -czf freeyu-linux-x86_64.tar.gz freeyu-linux
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freeyu-linux-x86_64
+          path: freeyu-linux-x86_64.tar.gz
+
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ccache glslang-tools
+
+      - name: Set up caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.cache/ccache
+          key: ${{ runner.os }}-android-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-android-
+
+      - name: Build APK
+        working-directory: src/android
+        env:
+          NDK_CCACHE: /usr/bin/ccache
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleMainlineRelease
+
+      - name: Package
+        run: |
+          cp src/android/app/build/outputs/apk/mainline/release/app-mainline-release.apk freeyu-android-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freeyu-android-arm64
+          path: freeyu-android-arm64.apk

@@ -1,88 +1,104 @@
 <!--
 SPDX-FileCopyrightText: 2018 yuzu Emulator Project
+SPDX-FileCopyrightText: 2026 freeyu contributors
 SPDX-License-Identifier: GPL-2.0-or-later
 -->
 
 <h1 align="center">
   <br>
-  <a href="https://yuzu-emu.org/"><img src="https://raw.githubusercontent.com/yuzu-mirror/yuzu-assets/master/icons/icon.png" alt="yuzu" width="200"></a>
+  <img src="dist/freeyu.svg" alt="freeyu" width="200">
   <br>
-  <b>yuzu</b>
+  <b>freeyu</b>
   <br>
 </h1>
 
-<h4 align="center"><b>yuzu</b> is the world's most popular, open-source, Nintendo Switch emulator — started by the creators of <a href="https://citra-emu.org" target="_blank">Citra</a>.
+<h4 align="center"><b>freeyu</b> is a free, open-source Nintendo Switch emulator written in C++.
 <br>
-It is written in C++ with portability in mind, and we actively maintain builds for Windows, Linux and Android.
+It is a community continuation of the <a href="https://web.archive.org/web/20240303155638/https://yuzu-emu.org/">yuzu</a> emulator, whose development ended in March 2024.
 </h4>
 
-> [!NOTE]
-> This is an unofficial mirror fork of the original repository.
-
 <p align="center">
-    <a href="https://dev.azure.com/yuzu-emu/yuzu/">
-        <img src="https://dev.azure.com/yuzu-emu/yuzu/_apis/build/status/yuzu%20mainline?branchName=master"
-            alt="Azure Mainline CI Build Status">
-    </a>
-    <a href="https://discord.com/invite/u77vRWY">
-        <img src="https://img.shields.io/discord/398318088170242053?color=5865F2&label=yuzu&logo=discord&logoColor=white"
-            alt="Discord">
-    </a>
-</p>
-
-<p align="center">
-  <a href="#compatibility">Compatibility</a> |
-  <a href="#development">Development</a> |
+  <a href="#status">Status</a> |
   <a href="#building">Building</a> |
-  <a href="#download">Download</a> |
-  <a href="#support">Support</a> |
+  <a href="#iphone-and-ipad">iPhone and iPad</a> |
+  <a href="#legal">Legal</a> |
   <a href="#license">License</a>
 </p>
 
-## Compatibility
+## Status
 
-The emulator is capable of running most commercial games at full speed, provided you meet the [necessary hardware requirements](https://yuzu-emu.org/help/quickstart/#hardware-requirements).
+freeyu starts from the last public yuzu source code. The work so far:
 
-For a full list of games yuzu supports, please visit our [Compatibility page](https://web.archive.org/web/20240303155638/https://yuzu-emu.org/game/).
+* **Rebrand.** The project, apps, binaries (`freeyu`, `freeyu-cmd`, `freeyu-room`),
+  CMake options (`FREEYU_*`), Android package (`org.freeyu.freeyu_emu`) and logo
+  are now freeyu.
+* **Builds again** on current Linux distributions with Qt 6, and has a working
+  GitHub Actions build (`.github/workflows/build.yml`).
+* **Existing yuzu data is picked up.** If you have no freeyu data folder yet but
+  do have a yuzu one, freeyu uses the yuzu folder, so your keys, saves and
+  installed content keep working.
+* **yuzu's online services are gone**, so telemetry is off by default and the
+  public multiplayer lobby does not work. Direct-connect multiplayer and
+  self-hosted rooms (`freeyu-room`) still work.
 
-Check out our [website](https://yuzu-emu.org/) for the latest news on exciting features, monthly progress reports, and more!
-
-## Development
-
-Most of the development happens on GitHub. It's also where [our central repository](https://github.com/yuzu-emu/yuzu) is hosted. For development discussion, please join us on [Discord](https://discord.com/invite/u77vRWY).
-
-If you want to contribute, please take a look at the [Contributor's Guide](https://github.com/yuzu-mirror/yuzu/wiki/Contributing) and [Developer Information](https://github.com/yuzu-mirror/yuzu/wiki/Developer-Information).
-You can also contact any of the developers on Discord in order to know about the current state of the emulator.
-
-If you want to contribute to the user interface translation project, please check out the [yuzu project on transifex](https://www.transifex.com/yuzu-emulator/yuzu). We centralize translation work there, and periodically upstream translations.
+Supported platforms are Linux and Windows on the desktop, and Android. macOS
+builds are possible but untested.
 
 ## Building
 
-* __Windows__: [Windows Build](https://github.com/yuzu-mirror/yuzu/wiki/Building-For-Windows)
-* __Linux__: [Linux Build](https://github.com/yuzu-mirror/yuzu/wiki/Building-For-Linux)
+You need the git submodules:
 
-## Download
+```sh
+git clone --recursive <this repository's URL>
+# or, in an existing checkout:
+git submodule update --init --recursive
+```
 
-You can download the latest releases automatically via the installer on our [downloads](https://web.archive.org/web/20240304063132/https://yuzu-emu.org/downloads/) page.
+### Linux (tested on Ubuntu 24.04)
 
+```sh
+sudo apt-get install build-essential cmake ninja-build pkg-config nasm glslang-tools \
+  libboost-context-dev libboost-dev libfmt-dev liblz4-dev libzstd-dev nlohmann-json3-dev \
+  libopus-dev libssl-dev libusb-1.0-0-dev catch2 libavcodec-dev libavfilter-dev \
+  libavutil-dev libswscale-dev libva-dev libsdl2-dev libgl-dev libxkbcommon-dev zlib1g-dev \
+  libenet-dev libsimpleini-dev qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools
 
-## Support
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DENABLE_QT6=ON -DENABLE_QT_TRANSLATION=ON -DFREEYU_USE_BUNDLED_FFMPEG=OFF
+cmake --build build
+./build/bin/freeyu
+```
 
-If you enjoy the project and want to support us financially, check out our Patreon!
+### Windows, macOS, Android
 
-<a href="https://www.patreon.com/yuzuteam">
-    <img src="https://c5.patreon.com/external/logo/become_a_patron_button@2x.png" width="160">
-</a>
+The upstream guides still apply. Where they mention a `YUZU_*` CMake option, use
+the `FREEYU_*` one instead (for example `-DFREEYU_USE_BUNDLED_VCPKG=ON`).
 
-Any donations received will go towards things like:
-* Switch consoles to explore and reverse-engineer the hardware
-* Switch games for testing, reverse-engineering, and implementing new features
-* Web hosting and infrastructure setup
-* Software licenses (e.g. Visual Studio, IDA Pro, etc.)
-* Additional hardware (e.g. GPUs as-needed to improve rendering support, other peripherals to add support for, etc.)
+* [Building for Windows](https://github.com/yuzu-mirror/yuzu/wiki/Building-For-Windows)
+* [Building for Linux](https://github.com/yuzu-mirror/yuzu/wiki/Building-For-Linux)
+* Android: open `src/android` in Android Studio, or run `./gradlew assembleMainlineRelease` there.
 
-If you wish to support us a different way, please join our [Discord](https://discord.gg/u77vRWY) and talk to bunnei. You may also contact: donations@yuzu-emu.org.
+### Downloads
+
+Every GitHub Actions run of the `build` workflow uploads a Linux tarball and an
+Android APK (`freeyu-android-arm64`). Open the run on the repository's
+**Actions** tab and download them under **Artifacts**. On Android, unzip the
+download and install the APK (allow installing from unknown sources).
+
+## iPhone and iPad
+
+iOS support is planned but not started. [docs/IOS.md](docs/IOS.md) explains what
+a port involves (JIT, memory limits, MoltenVK) and lays out the steps, beginning
+with an Apple Silicon macOS build.
+
+## Legal
+
+freeyu does not come with any games, keys or firmware, and does not help you get
+them. Use it only with games and system files you dumped from your own console.
+freeyu is not affiliated with Nintendo; "Nintendo Switch" is a trademark of Nintendo.
 
 ## License
 
-yuzu is licensed under the GPLv3 (or any later version). Refer to the [LICENSE.txt](https://github.com/yuzu-mirror/yuzu/blob/master/LICENSE.txt) file.
+freeyu is licensed under the GPLv3 (or any later version). See [LICENSE.txt](LICENSE.txt).
+It is based on yuzu, © yuzu Emulator Project and contributors. Their copyright
+notices are kept in the source files.

@@ -3,12 +3,14 @@
 
 #pragma once
 
-// yuzu data directories
+// freeyu data directories
 
-#define YUZU_DIR "yuzu"
+#define FREEYU_DIR "freeyu"
+// Data directory name used by yuzu. Reused when no freeyu directory exists yet.
+#define LEGACY_YUZU_DIR "yuzu"
 #define PORTABLE_DIR "user"
 
-// Sub-directories contained within a yuzu data directory
+// Sub-directories contained within a freeyu data directory
 
 #define AMIIBO_DIR "amiibo"
 #define CACHE_DIR "cache"
@@ -26,6 +28,6 @@
 #define TAS_DIR "tas"
 #define ICONS_DIR "icons"
 
-// yuzu-specific files
+// freeyu-specific files
 
-#define LOG_FILE "yuzu_log.txt"
+#define LOG_FILE "freeyu_log.txt"

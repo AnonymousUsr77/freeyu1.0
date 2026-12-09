@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 freeyu contributors -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#0d9488"/>
+  <path d="M164,70 A38,38 0 0,0 104,101 V198" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+  <path d="M72,124 H150" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="182" cy="182" r="20" fill="#fbbf24"/>
+</svg>

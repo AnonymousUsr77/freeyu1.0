@@ -100,13 +100,13 @@ jfieldID GetPlayerInputButtonColorRightField();
 jfieldID GetPlayerInputProfileNameField();
 jfieldID GetPlayerInputUseSystemVibratorField();
 
-jclass GetYuzuInputDeviceInterface();
-jmethodID GetYuzuDeviceGetName();
-jmethodID GetYuzuDeviceGetGUID();
-jmethodID GetYuzuDeviceGetPort();
-jmethodID GetYuzuDeviceGetSupportsVibration();
-jmethodID GetYuzuDeviceVibrate();
-jmethodID GetYuzuDeviceGetAxes();
-jmethodID GetYuzuDeviceHasKeys();
+jclass GetFreeyuInputDeviceInterface();
+jmethodID GetFreeyuDeviceGetName();
+jmethodID GetFreeyuDeviceGetGUID();
+jmethodID GetFreeyuDeviceGetPort();
+jmethodID GetFreeyuDeviceGetSupportsVibration();
+jmethodID GetFreeyuDeviceVibrate();
+jmethodID GetFreeyuDeviceGetAxes();
+jmethodID GetFreeyuDeviceHasKeys();
 
 } // namespace Common::Android
