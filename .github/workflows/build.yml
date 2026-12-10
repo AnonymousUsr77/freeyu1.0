@@ -104,6 +104,7 @@ jobs:
             -DYUZU_USE_BUNDLED_SDL3=ON \
             -DYUZU_USE_BUNDLED_FFMPEG=ON \
             -DYUZU_USE_BUNDLED_OPENSSL=ON \
+            -Dlibusb_FORCE_SYSTEM=ON \
             -DYUZU_TESTS=ON
 
       - name: Build
