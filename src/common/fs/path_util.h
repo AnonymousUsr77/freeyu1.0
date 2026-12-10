@@ -267,7 +267,7 @@ void SetAppDirectory(const std::string& app_directory);
 void SetEdenPath(EdenPath eden_path, const std::filesystem::path& new_path);
 
 /**
- * Creates all necessary Eden paths in the filesystem.
+ * Creates all necessary freeyu paths in the filesystem.
  */
 void CreateEdenPaths();
 

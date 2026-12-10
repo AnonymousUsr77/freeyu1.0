@@ -267,7 +267,7 @@ foreach(pkg ${CPMUTIL_PACKAGES})
 endforeach()
 ```
 
-For an example of how this might be implemented in an application, see Eden's implementation:
+For an example of how this might be implemented in an application, see freeyu's implementation:
 
 - [`dep_hashes.h.in`](https://git.eden-emu.dev/eden-emu/eden/src/branch/master/src/dep_hashes.h.in)
 - [`GenerateDepHashes.cmake`](https://git.eden-emu.dev/eden-emu/eden/src/branch/master/CMakeModules/GenerateDepHashes.cmake)
@@ -285,7 +285,7 @@ Alternatively, if CPMUtil pulls in a package that has no suitable way to install
 
 ### Unsandboxed
 
-For others (AUR, MPR, etc). CPMUtil will handle everything for you, including if some of the project's dependencies are missing from your distribution's repositories. See [`eden-git`](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=eden-git) for an example.
+For others (AUR, MPR, etc). CPMUtil will handle everything for you, including if some of the project's dependencies are missing from your distribution's repositories. See [`freeyu-git`](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=eden-git) for an example.
 
 ## Addendum: Dependent Packages
 

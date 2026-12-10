@@ -1,10 +1,10 @@
 # User Handbook - Third party tools and extras
 
-The Eden emulator by itself lacks some functionality - or otherwise requires external files (such as packaging) to operate correctly in a given OS. Addendum to that some repositories provide nightly or specialized builds of the emulator.
+The freeyu emulator by itself lacks some functionality - or otherwise requires external files (such as packaging) to operate correctly in a given OS. Addendum to that some repositories provide nightly or specialized builds of the emulator.
 
 While most of the links mentioned in this guide are relatively "safe"; we urge users to use their due diligence and appropriately verify the integrity of all files downloaded and ensure they're not compromised.
 
-- [NixOS Eden Flake](https://github.com/Grantimatter/eden-flake)
+- [NixOS freeyu Flake](https://github.com/Grantimatter/eden-flake)
 - [ES-DE Frontend Support](https://github.com/GlazedBelmont/es-de-android-custom-systems)
 
 ## Mirrors
@@ -38,7 +38,7 @@ Note: Even though the site isn't Codeberg, it uses the same Forgejo/Gitea backen
 
 1. Download the ZIP from [GitHub](https://github.com/GlazedBelmont/es-de-android-custom-systems)
 2. Unzip the file and extract `es_systems.xml` and `es_find_rules.xml` to `\Odin2\Internal shared storage\ES-DE\custom_systems`.
-3. Press `Start -> Other Settings -> Alternative Emulators` and set it to Eden (Standalone).
+3. Press `Start -> Other Settings -> Alternative Emulators` and set it to freeyu (Standalone).
 
 ### Method 2
 
@@ -47,14 +47,14 @@ Note: Even though the site isn't Codeberg, it uses the same Forgejo/Gitea backen
 
 ```xml
 <!-- Standard aka. normal release -->
-<emulator name="EDEN">
+<emulator name="FREEYU">
     <rule type="androidpackage">
-        <entry>dev.eden.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity</entry>
+        <entry>org.freeyu.freeyu_emu/org.yuzu.yuzu_emu.activities.EmulationActivity</entry>
     </rule>
 </emulator>
 
 <!-- Optimized -->
-<emulator name="EDEN">
+<emulator name="FREEYU">
     <rule type="androidpackage">
         <entry>com.miHoYo.Yuanshen/org.yuzu.yuzu_emu.activities.EmulationActivity</entry>
     </rule>
@@ -64,7 +64,7 @@ Note: Even though the site isn't Codeberg, it uses the same Forgejo/Gitea backen
 1. Add this line of text to your `es_systems.xml` underneath where the rest of your switch system entries are:
 
 ```xml
-<command label="Eden (Standalone)">%EMULATOR_EDEN% %ACTION%=android.nfc.action.TECH_DISCOVERED %DATA%=%ROMPROVIDER%</command>
+<command label="freeyu (Standalone)">%EMULATOR_EDEN% %ACTION%=android.nfc.action.TECH_DISCOVERED %DATA%=%ROMPROVIDER%</command>
 ```
 
 ## Configuring GameMode

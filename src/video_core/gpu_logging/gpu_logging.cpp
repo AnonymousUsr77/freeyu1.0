@@ -108,7 +108,7 @@ void GPULogger::Initialize(LogLevel level, DriverType driver) {
     }
 
     const auto header = std::format(
-        "=== Eden GPU Logging Started ===\n"
+        "=== freeyu GPU Logging Started ===\n"
         "Timestamp: {}\n"
         "Log Level: {}\n"
         "Driver: {}\n"

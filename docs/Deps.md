@@ -1,6 +1,6 @@
 # Dependencies
 
-To build Eden, you MUST have a C++ compiler. Clang 19+ and GCC 16+ are supported.
+To build freeyu, you MUST have a C++ compiler. Clang 19+ and GCC 16+ are supported.
 
 - On Linux, this is usually GCC or Clang. Install it through your distribution's package manager.
 - On Windows, you have two options:
@@ -44,7 +44,7 @@ If you are on **Windows** and building with **MSVC** or **clang-cl**, you may go
 
 ## Externals
 
-The following are handled by Eden's externals:
+The following are handled by freeyu's externals:
 
 - [FFmpeg](https://ffmpeg.org/)
 - [SDL3](https://www.libsdl.org/download-2.0.php) 3.2.10+

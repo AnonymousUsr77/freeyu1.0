@@ -162,7 +162,7 @@
         <item name="rippleColor">@color/yuzu_inversePrimary_pink</item>
     </style>
 
-    <!-- Eden theme styles -->
+    <!-- freeyu theme styles -->
     <style name="EdenSlider" parent="Widget.Material3.Slider">
         <item name="tickVisible">false</item>
         <item name="labelBehavior">gone</item>

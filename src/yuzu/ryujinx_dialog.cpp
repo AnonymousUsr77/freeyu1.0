@@ -13,7 +13,7 @@ RyujinxDialog::RyujinxDialog(std::filesystem::path eden_path, std::filesystem::p
       m_ryu(ryu_path.make_preferred()) {
     ui->setupUi(this);
 
-    connect(ui->eden, &QPushButton::clicked, this, &RyujinxDialog::fromEden);
+    connect(ui->freeyu, &QPushButton::clicked, this, &RyujinxDialog::fromEden);
     connect(ui->ryujinx, &QPushButton::clicked, this, &RyujinxDialog::fromRyujinx);
     connect(ui->cancel, &QPushButton::clicked, this, &RyujinxDialog::reject);
 }
@@ -26,7 +26,7 @@ void RyujinxDialog::fromEden() {
     accept();
 
     // Workaround: Ryujinx deletes and re-creates its directory structure???
-    // So we just copy Eden's data to Ryujinx and then link the other way
+    // So we just copy freeyu's data to Ryujinx and then link the other way
     namespace fs = std::filesystem;
     try {
         fs::remove_all(m_ryu);

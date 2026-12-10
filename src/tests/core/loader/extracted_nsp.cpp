@@ -28,7 +28,7 @@ public:
         : previous(Common::FS::GetEdenPath(Common::FS::EdenPath::NANDDir)),
           temporary_parent(std::filesystem::canonical(std::filesystem::temp_directory_path())) {
         const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-        root = temporary_parent / ("eden-loader-test-" + std::to_string(stamp));
+        root = temporary_parent / ("freeyu-loader-test-" + std::to_string(stamp));
         REQUIRE(std::filesystem::create_directory(root));
         Common::FS::SetEdenPath(Common::FS::EdenPath::NANDDir, root);
     }

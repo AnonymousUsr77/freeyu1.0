@@ -1,4 +1,4 @@
-name: eden-license
+name: freeyu-license
 
 on:
   pull_request:

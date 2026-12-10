@@ -3,13 +3,13 @@
     <name>AboutDialog</name>
     <message>
         <location filename="../../src/yuzu/aboutdialog.ui" line="14"/>
-        <source>About Eden</source>
-        <translation>Sobre o Eden</translation>
+        <source>About freeyu</source>
+        <translation>Sobre o freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/aboutdialog.ui" line="72"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;Eden&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;Eden&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;freeyu&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;freeyu&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/aboutdialog.ui" line="85"/>
@@ -25,7 +25,7 @@ hr { height: 1px; border-width: 0; }
 li.unchecked::marker { content: &quot;\2610&quot;; }
 li.checked::marker { content: &quot;\2612&quot;; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'Noto Sans'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-family:&apos;MS Shell Dlg 2&apos;; font-size:12pt;&quot;&gt;Eden is an experimental open-source emulator for the Nintendo Switch licensed under GPLv3.0+ which is based on the yuzu emulator which ended development back in March 2024. &lt;br /&gt;&lt;br /&gt;This software should not be used to play games you have not legally obtained.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-family:&apos;MS Shell Dlg 2&apos;; font-size:12pt;&quot;&gt;freeyu is an experimental open-source emulator for the Nintendo Switch licensed under GPLv3.0+ which is based on the yuzu emulator which ended development back in March 2024. &lt;br /&gt;&lt;br /&gt;This software should not be used to play games you have not legally obtained.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;meta charset=&quot;utf-8&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
@@ -33,7 +33,7 @@ hr { height: 1px; border-width: 0; }
 li.unchecked::marker { content: &quot;\2610&quot;; }
 li.checked::marker { content: &quot;\2612&quot;; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Noto Sans&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-family:&apos;MS Shell Dlg 2&apos;; font-size:12pt;&quot;&gt;Eden é um emulador experimental de código aberto para o Nintendo Switch licenciado sob a licença GPLv3.0+ baseado no emulador yuzu cujo desenvolvimento foi encerrado em Março de 2024 &lt;br /&gt;&lt;br /&gt;Esse software não deve ser utilizado para jogar jogos obtidos de forma ilegal&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-family:&apos;MS Shell Dlg 2&apos;; font-size:12pt;&quot;&gt;freeyu é um emulador experimental de código aberto para o Nintendo Switch licenciado sob a licença GPLv3.0+ baseado no emulador yuzu cujo desenvolvimento foi encerrado em Março de 2024 &lt;br /&gt;&lt;br /&gt;Esse software não deve ser utilizado para jogar jogos obtidos de forma ilegal&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/aboutdialog.ui" line="131"/>
@@ -42,8 +42,8 @@ li.checked::marker { content: &quot;\2612&quot;; }
     </message>
     <message>
         <location filename="../../src/yuzu/aboutdialog.ui" line="147"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:7pt;&quot;&gt;&amp;quot;Nintendo Switch&amp;quot; is a trademark of Nintendo. Eden is not affiliated with Nintendo in any way.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:7pt;&quot;&gt;&amp;quot;Nintendo Switch&amp;quot; é uma marca registrada da Nintendo. O Eden não é afiliado à Nintendo de forma alguma.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:7pt;&quot;&gt;&amp;quot;Nintendo Switch&amp;quot; is a trademark of Nintendo. freeyu is not affiliated with Nintendo in any way.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:7pt;&quot;&gt;&amp;quot;Nintendo Switch&amp;quot; é uma marca registrada da Nintendo. O freeyu não é afiliado à Nintendo de forma alguma.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
 <context>
@@ -2866,8 +2866,8 @@ Ao ativar, ignora esses avisos e encerra diretamente a emulação.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_debug.ui" line="787"/>
-        <source>**This will be reset automatically when Eden closes.</source>
-        <translation>**Isso será redefinido automaticamente quando o Eden fechar.</translation>
+        <source>**This will be reset automatically when freeyu closes.</source>
+        <translation>**Isso será redefinido automaticamente quando o freeyu fechar.</translation>
     </message>
 </context>
 <context>
@@ -2911,8 +2911,8 @@ Ao ativar, ignora esses avisos e encerra diretamente a emulação.</translation>
     <name>ConfigureDialog</name>
     <message>
         <location filename="../../src/yuzu/configuration/configure.ui" line="20"/>
-        <source>Eden Configuration</source>
-        <translation>Configuração do Eden</translation>
+        <source>freeyu Configuration</source>
+        <translation>Configuração do freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure.ui" line="67"/>
@@ -3275,8 +3275,8 @@ Deseja excluir os dados de salvamento antigos?</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_general.cpp" line="101"/>
-        <source>Eden</source>
-        <translation>Eden</translation>
+        <source>freeyu</source>
+        <translation>freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_general.cpp" line="102"/>
@@ -3875,8 +3875,8 @@ Drag left or right to change the player order</source>
         <location filename="../../src/yuzu/configuration/configure_input_advanced.ui" line="2659"/>
         <location filename="../../src/yuzu/configuration/configure_input_advanced.ui" line="2701"/>
         <location filename="../../src/yuzu/configuration/configure_input_advanced.ui" line="2717"/>
-        <source>Requires restarting Eden</source>
-        <translation>Requer reiniciar o Eden</translation>
+        <source>Requires restarting freeyu</source>
+        <translation>Requer reiniciar o freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_input_advanced.ui" line="2668"/>
@@ -4754,8 +4754,8 @@ Para inverter os eixos, mova primeiro na vertical e depois na horizontal.</trans
         <location filename="../../src/yuzu/configuration/configure_motion_touch.cpp" line="180"/>
         <location filename="../../src/yuzu/configuration/configure_motion_touch.cpp" line="186"/>
         <location filename="../../src/yuzu/configuration/configure_motion_touch.cpp" line="280"/>
-        <source>Eden</source>
-        <translation>Eden</translation>
+        <source>freeyu</source>
+        <translation>freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_motion_touch.cpp" line="166"/>
@@ -5272,17 +5272,17 @@ Uma vez excluídos, eles NÃO poderão ser recuperados. Tem certeza absoluta de 
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_player_assignment.cpp" line="625"/>
-        <source>Eden reads your controllers directly instead of through Steam&apos;s virtual controllers, so Steam Input layouts don&apos;t apply in Eden. Try this if a controller doesn&apos;t work under Steam, such as the Steam Controller or a newer controller. Takes effect after restarting Eden; connected controllers may be assigned to different players.</source>
+        <source>freeyu reads your controllers directly instead of through Steam&apos;s virtual controllers, so Steam Input layouts don&apos;t apply in freeyu. Try this if a controller doesn&apos;t work under Steam, such as the Steam Controller or a newer controller. Takes effect after restarting freeyu; connected controllers may be assigned to different players.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_player_assignment.cpp" line="633"/>
-        <source>Restart Eden to apply this change.</source>
+        <source>Restart freeyu to apply this change.</source>
         <translation type="unfinished"/>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_player_assignment.cpp" line="638"/>
-        <source>On: Eden reads the controllers directly</source>
+        <source>On: freeyu reads the controllers directly</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -5485,7 +5485,7 @@ Uma vez excluídos, eles NÃO poderão ser recuperados. Tem certeza absoluta de 
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_player_assignment.cpp" line="897"/>
-        <source>Under Steam, turn on Bypass Steam Input (Steam Input card) so Eden reads the Steam Controller itself. Steam Input layouts then don&apos;t apply in Eden.</source>
+        <source>Under Steam, turn on Bypass Steam Input (Steam Input card) so freeyu reads the Steam Controller itself. Steam Input layouts then don&apos;t apply in freeyu.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -5510,7 +5510,7 @@ Uma vez excluídos, eles NÃO poderão ser recuperados. Tem certeza absoluta de 
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_player_assignment.cpp" line="1008"/>
-        <source>Controllers are assigned in each player&apos;s tab. When a game requests controller setup, Eden&apos;s controller applet is shown.</source>
+        <source>Controllers are assigned in each player&apos;s tab. When a game requests controller setup, freeyu&apos;s controller applet is shown.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -5687,7 +5687,7 @@ Uma vez excluídos, eles NÃO poderão ser recuperados. Tem certeza absoluta de 
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_player_assignment.cpp" line="1478"/>
-        <source>Press a button on this controller first, so Eden can tell it from the others like it.</source>
+        <source>Press a button on this controller first, so freeyu can tell it from the others like it.</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -6291,8 +6291,8 @@ Arraste os pontos para alterar a posição ou dê um duplo clique nas células d
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_touchscreen_advanced.ui" line="26"/>
-        <source>Warning: The settings in this page affect the inner workings of Eden&apos;s emulated touchscreen. Changing them may result in undesirable behavior, such as the touchscreen partially or not working. You should only use this page if you know what you are doing.</source>
-        <translation>Aviso: As configurações desta página afetam o funcionamento interno da tela tátil emulada do Eden. Alterá-las pode resultar em comportamentos indesejados, como a tela tátil parar de funcionar parcial ou totalmente. Você só deve usar esta página se souber o que está fazendo.</translation>
+        <source>Warning: The settings in this page affect the inner workings of freeyu&apos;s emulated touchscreen. Changing them may result in undesirable behavior, such as the touchscreen partially or not working. You should only use this page if you know what you are doing.</source>
+        <translation>Aviso: As configurações desta página afetam o funcionamento interno da tela tátil emulada do freeyu. Alterá-las pode resultar em comportamentos indesejados, como a tela tátil parar de funcionar parcial ou totalmente. Você só deve usar esta página se souber o que está fazendo.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_touchscreen_advanced.ui" line="52"/>
@@ -6582,8 +6582,8 @@ Arraste os pontos para alterar a posição ou dê um duplo clique nas células d
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_web.ui" line="25"/>
-        <source>Eden Web Service</source>
-        <translation>Serviço Web do Eden</translation>
+        <source>freeyu Web Service</source>
+        <translation>Serviço Web do freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/configure_web.ui" line="37"/>
@@ -6711,18 +6711,18 @@ Arraste os pontos para alterar a posição ou dê um duplo clique nas células d
     <name>DepsDialog</name>
     <message>
         <location filename="../../src/yuzu/deps_dialog.ui" line="14"/>
-        <source>Eden Dependencies</source>
-        <translation>Dependências do Eden</translation>
+        <source>freeyu Dependencies</source>
+        <translation>Dependências do freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/deps_dialog.ui" line="72"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;Eden Dependencies&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;Dependências do Eden&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;freeyu Dependencies&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;Dependências do freeyu&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/deps_dialog.ui" line="85"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The projects that make Eden possible&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Os projetos que tornam o Eden possível&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The projects that make freeyu possible&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Os projetos que tornam o freeyu possível&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/deps_dialog.cpp" line="22"/>
@@ -6840,8 +6840,8 @@ Arraste os pontos para alterar a posição ou dê um duplo clique nas células d
     </message>
     <message>
         <location filename="../../src/yuzu/multiplayer/message.cpp" line="32"/>
-        <source>Creating a room failed. Please retry. Restarting Eden might be necessary.</source>
-        <translation>Falha ao criar a sala. Tente novamente. Pode ser necessário reiniciar o Eden.</translation>
+        <source>Creating a room failed. Please retry. Restarting freeyu might be necessary.</source>
+        <translation>Falha ao criar a sala. Tente novamente. Pode ser necessário reiniciar o freeyu.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/multiplayer/message.cpp" line="34"/>
@@ -6850,8 +6850,8 @@ Arraste os pontos para alterar a posição ou dê um duplo clique nas células d
     </message>
     <message>
         <location filename="../../src/yuzu/multiplayer/message.cpp" line="37"/>
-        <source>Version mismatch! Please update to the latest version of Eden. If the problem persists, contact the room host and ask them to update the server.</source>
-        <translation>Incompatibilidade de versão! Atualize para a versão mais recente do Eden. Se o problema persistir, entre em contato com o host da sala e peça para atualizar o servidor.</translation>
+        <source>Version mismatch! Please update to the latest version of freeyu. If the problem persists, contact the room host and ask them to update the server.</source>
+        <translation>Incompatibilidade de versão! Atualize para a versão mais recente do freeyu. Se o problema persistir, entre em contato com o host da sala e peça para atualizar o servidor.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/multiplayer/message.cpp" line="39"/>
@@ -6918,8 +6918,8 @@ Vá em Configurar -&gt; Sistema -&gt; Rede e faça uma seleção.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/bootmanager.cpp" line="863"/>
-        <source>Eden has not been compiled with OpenGL support.</source>
-        <translation>O Eden não foi compilado com suporte a OpenGL.</translation>
+        <source>freeyu has not been compiled with OpenGL support.</source>
+        <translation>O freeyu não foi compilado com suporte a OpenGL.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/bootmanager.cpp" line="887"/>
@@ -7365,9 +7365,9 @@ Vá em Configurar -&gt; Sistema -&gt; Rede e faça uma seleção.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/multiplayer/host_room.cpp" line="173"/>
-        <source>Failed to announce the room to the public lobby. In order to host a room publicly, you must have a valid Eden account configured in Emulation -&gt; Configure -&gt; Web. If you do not want to publish a room in the public lobby, then select Unlisted instead.
+        <source>Failed to announce the room to the public lobby. In order to host a room publicly, you must have a valid freeyu account configured in Emulation -&gt; Configure -&gt; Web. If you do not want to publish a room in the public lobby, then select Unlisted instead.
 Debug Message: </source>
-        <translation>Falha ao anunciar a sala no lobby público. Para hospedar uma sala publicamente, você deve ter uma conta válida do Eden configurada em Emulação -&gt; Configurar -&gt; Web. Se não quiser publicar a sala no lobby público, selecione Não Listada.
+        <translation>Falha ao anunciar a sala no lobby público. Para hospedar uma sala publicamente, você deve ter uma conta válida do freeyu configurada em Emulação -&gt; Configurar -&gt; Web. Se não quiser publicar a sala no lobby público, selecione Não Listada.
 Mensagem de Depuração: </translation>
     </message>
 </context>
@@ -7469,8 +7469,8 @@ Mensagem de Depuração: </translation>
     </message>
     <message>
         <location filename="../../src/qt_common/config/uisettings.cpp" line="45"/>
-        <source>Exit Eden</source>
-        <translation>Sair do Eden</translation>
+        <source>Exit freeyu</source>
+        <translation>Sair do freeyu</translation>
     </message>
     <message>
         <location filename="../../src/qt_common/config/uisettings.cpp" line="46"/>
@@ -7762,8 +7762,8 @@ Mensagem de Depuração: </translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main.ui" line="62"/>
-        <source>Open &amp;Eden Folders</source>
-        <translation>Abrir Pastas do &amp;Eden</translation>
+        <source>Open &amp;freeyu Folders</source>
+        <translation>Abrir Pastas do &amp;freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main.ui" line="85"/>
@@ -7908,8 +7908,8 @@ Mensagem de Depuração: </translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main.ui" line="306"/>
-        <source>&amp;About Eden</source>
-        <translation>&amp;Sobre o Eden</translation>
+        <source>&amp;About freeyu</source>
+        <translation>&amp;Sobre o freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main.ui" line="314"/>
@@ -8120,8 +8120,8 @@ Mensagem de Depuração: </translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main.ui" line="569"/>
-        <source>&amp;Eden Dependencies</source>
-        <translation>&amp;Dependências do Eden</translation>
+        <source>&amp;freeyu Dependencies</source>
+        <translation>&amp;Dependências do freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main.ui" line="574"/>
@@ -8426,8 +8426,8 @@ Careful: a less popular controller could be labeled as a handheld.</source>
     </message>
     <message>
         <location filename="../../src/yuzu/main_window.cpp" line="7838"/>
-        <source>You are using the deconstructed ROM directory format for this game, which is an outdated format that has been superseded by others such as NCA, NAX, XCI, or NSP. Deconstructed ROM directories lack icons, metadata, and update support.&lt;br&gt;For an explanation of the various Switch formats Eden supports, out our user handbook. This message will not be shown again.</source>
-        <translation>Você está usando o formato de diretório de ROM desconstruído para este jogo, um formato obsoleto que foi substituído por outros como NCA, NAX, XCI ou NSP. Diretórios de ROM desconstruídos não possuem ícones, metadados e suporte a atualizações.&lt;br&gt;Para uma explicação sobre os vários formatos de Switch compatíveis com o Eden, confira nosso manual do usuário. Esta mensagem não será exibida novamente.</translation>
+        <source>You are using the deconstructed ROM directory format for this game, which is an outdated format that has been superseded by others such as NCA, NAX, XCI, or NSP. Deconstructed ROM directories lack icons, metadata, and update support.&lt;br&gt;For an explanation of the various Switch formats freeyu supports, out our user handbook. This message will not be shown again.</source>
+        <translation>Você está usando o formato de diretório de ROM desconstruído para este jogo, um formato obsoleto que foi substituído por outros como NCA, NAX, XCI ou NSP. Diretórios de ROM desconstruídos não possuem ícones, metadados e suporte a atualizações.&lt;br&gt;Para uma explicação sobre os vários formatos de Switch compatíveis com o freeyu, confira nosso manual do usuário. Esta mensagem não será exibida novamente.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main_window.cpp" line="7849"/>
@@ -9074,15 +9074,15 @@ Por favor, use esse recurso apenas para instalar atualizações e DLCs.</transla
     </message>
     <message>
         <location filename="../../src/yuzu/main_window.cpp" line="10542"/>
-        <source>Are you sure you want to close Eden?</source>
-        <translation>Tem certeza de que deseja fechar o Eden?</translation>
+        <source>Are you sure you want to close freeyu?</source>
+        <translation>Tem certeza de que deseja fechar o freeyu?</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main_window.cpp" line="10543"/>
         <location filename="../../src/yuzu/main_window.cpp" line="10646"/>
         <location filename="../../src/yuzu/main_window.cpp" line="10658"/>
-        <source>Eden</source>
-        <translation>Eden</translation>
+        <source>freeyu</source>
+        <translation>freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/main_window.cpp" line="10647"/>
@@ -9091,10 +9091,10 @@ Por favor, use esse recurso apenas para instalar atualizações e DLCs.</transla
     </message>
     <message>
         <location filename="../../src/yuzu/main_window.cpp" line="10655"/>
-        <source>The currently running application has requested Eden to not exit.
+        <source>The currently running application has requested freeyu to not exit.
 
 Would you like to bypass this and exit anyway?</source>
-        <translation>O aplicativo em execução solicitou que o Eden não seja fechado.
+        <translation>O aplicativo em execução solicitou que o freeyu não seja fechado.
 
 Deseja ignorar isso e sair mesmo assim?</translation>
     </message>
@@ -9434,8 +9434,8 @@ Deseja prosseguir mesmo assim?</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/system/new_user_dialog.ui" line="60"/>
-        <source>Eden</source>
-        <translation>Eden</translation>
+        <source>freeyu</source>
+        <translation>freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/configuration/system/new_user_dialog.ui" line="70"/>
@@ -10659,8 +10659,8 @@ Click: rumble and open its settings</source>
     </message>
     <message>
         <location filename="../../src/qt_common/util/content.cpp" line="340"/>
-        <source>UNEXPECTED BAD THINGS MAY HAPPEN IF YOU DON&apos;T READ THIS!&lt;br&gt;Eden has detected the following save directories with no attached profile:&lt;br&gt;%1&lt;br&gt;&lt;br&gt;The following profiles are valid:&lt;br&gt;%2&lt;br&gt;&lt;br&gt;Click &quot;OK&quot; to open your save folder and fix up your profiles.&lt;br&gt;Hint: copy the contents of the largest or last-modified folder elsewhere, delete all orphaned profiles, and move your copied contents to the good profile.&lt;br&gt;&lt;br&gt;Still confused? See the &lt;a href=&apos;https://git.eden-emu.dev/eden-emu/eden/src/branch/master/docs/user/Orphaned.md&apos;&gt;help page&lt;/a&gt;.&lt;br&gt;</source>
-        <translation>COISAS MUITO RUINS E INEXPERADAS PODEM ACONTECER SE VOCÊ NÃO LER ISTO! &lt;br&gt;O Eden detectou os seguintes diretórios de salvamento sem nenhum perfil associado:&lt;br&gt;%1&lt;br&gt;&lt;br&gt;Os seguintes perfis são válidos:&lt;br&gt;%2&lt;br&gt;&lt;br&gt;Clique em &quot;OK&quot; para abrir a sua pasta de salvamentos e corrigir os seus perfis.&lt;br&gt;Dica: copie o conteúdo da pasta maior ou modificada mais recentemente para outro local, elimine todos os perfis órfãos e mova o conteúdo copiado para o perfil correto.&lt;br&gt;&lt;br&gt;Ainda com dúvidas? Consulte a&lt;a href=&apos;https://git.eden-emu.dev/eden-emu/eden/src/branch/master/docs/user/Orphaned.md&apos;&gt; página de ajuda&lt;/a&gt;.&lt;br&gt;</translation>
+        <source>UNEXPECTED BAD THINGS MAY HAPPEN IF YOU DON&apos;T READ THIS!&lt;br&gt;freeyu has detected the following save directories with no attached profile:&lt;br&gt;%1&lt;br&gt;&lt;br&gt;The following profiles are valid:&lt;br&gt;%2&lt;br&gt;&lt;br&gt;Click &quot;OK&quot; to open your save folder and fix up your profiles.&lt;br&gt;Hint: copy the contents of the largest or last-modified folder elsewhere, delete all orphaned profiles, and move your copied contents to the good profile.&lt;br&gt;&lt;br&gt;Still confused? See the &lt;a href=&apos;https://git.eden-emu.dev/eden-emu/eden/src/branch/master/docs/user/Orphaned.md&apos;&gt;help page&lt;/a&gt;.&lt;br&gt;</source>
+        <translation>COISAS MUITO RUINS E INEXPERADAS PODEM ACONTECER SE VOCÊ NÃO LER ISTO! &lt;br&gt;O freeyu detectou os seguintes diretórios de salvamento sem nenhum perfil associado:&lt;br&gt;%1&lt;br&gt;&lt;br&gt;Os seguintes perfis são válidos:&lt;br&gt;%2&lt;br&gt;&lt;br&gt;Clique em &quot;OK&quot; para abrir a sua pasta de salvamentos e corrigir os seus perfis.&lt;br&gt;Dica: copie o conteúdo da pasta maior ou modificada mais recentemente para outro local, elimine todos os perfis órfãos e mova o conteúdo copiado para o perfil correto.&lt;br&gt;&lt;br&gt;Ainda com dúvidas? Consulte a&lt;a href=&apos;https://git.eden-emu.dev/eden-emu/eden/src/branch/master/docs/user/Orphaned.md&apos;&gt; página de ajuda&lt;/a&gt;.&lt;br&gt;</translation>
     </message>
     <message>
         <location filename="../../src/qt_common/util/content.cpp" line="359"/>
@@ -10808,8 +10808,8 @@ Faça isso apenas se tiver 100% de certeza de que deseja excluir esses dados.</t
     </message>
     <message>
         <location filename="../../src/qt_common/util/content.cpp" line="513"/>
-        <source>Install decryption keys and restart Eden before attempting to install firmware.</source>
-        <translation>Instale as chaves de descriptografia e reinicie o Eden antes de tentar instalar o firmware.</translation>
+        <source>Install decryption keys and restart freeyu before attempting to install firmware.</source>
+        <translation>Instale as chaves de descriptografia e reinicie o freeyu antes de tentar instalar o firmware.</translation>
     </message>
     <message>
         <location filename="../../src/qt_common/util/content.cpp" line="525"/>
@@ -11324,7 +11324,7 @@ OS returned error: %2</source>
     </message>
     <message>
         <location filename="../../src/qt_common/util/net.cpp" line="377"/>
-        <source>Would you like to keep the old version of Eden in a separate folder (%1)?</source>
+        <source>Would you like to keep the old version of freeyu in a separate folder (%1)?</source>
         <translation type="unfinished"/>
     </message>
     <message>
@@ -11475,8 +11475,8 @@ The new release is extracted in %4.</source>
     </message>
     <message>
         <location filename="../../src/qt_common/qt_string_lookup.h" line="88"/>
-        <source>Firmware installation cancelled, firmware may be in a bad state or corrupted. Restart Eden or re-install firmware.</source>
-        <translation>Instalação do firmware cancelada; o firmware pode estar em mau estado ou corrompido. Reinicie o Eden ou reinstale o firmware.</translation>
+        <source>Firmware installation cancelled, firmware may be in a bad state or corrupted. Restart freeyu or re-install firmware.</source>
+        <translation>Instalação do firmware cancelada; o firmware pode estar em mau estado ou corrompido. Reinicie o freeyu ou reinstale o firmware.</translation>
     </message>
     <message>
         <location filename="../../src/qt_common/qt_string_lookup.h" line="93"/>
@@ -11490,15 +11490,15 @@ The new release is extracted in %4.</source>
     </message>
     <message>
         <location filename="../../src/qt_common/qt_string_lookup.h" line="101"/>
-        <source>Eden has detected user data for the following emulators:</source>
-        <translation>O Eden detectou dados de usuário para os seguintes emuladores:</translation>
+        <source>freeyu has detected user data for the following emulators:</source>
+        <translation>O freeyu detectou dados de usuário para os seguintes emuladores:</translation>
     </message>
     <message>
         <location filename="../../src/qt_common/qt_string_lookup.h" line="103"/>
-        <source>Would you like to migrate your data for use in Eden?
+        <source>Would you like to migrate your data for use in freeyu?
 Select the corresponding button to migrate data from that emulator.
 This may take a while.</source>
-        <translation>Deseja migrar seus dados para uso no Eden?
+        <translation>Deseja migrar seus dados para uso no freeyu?
 Selecione o botão correspondente para migrar os dados desse emulador.
 Isso pode demorar um pouco.</translation>
     </message>
@@ -11525,9 +11525,9 @@ Isso é recomendado em dispositivos com restrições de espaço.</translation>
     </message>
     <message>
         <location filename="../../src/qt_common/qt_string_lookup.h" line="116"/>
-        <source>Creates a filesystem link between the old directory and Eden directory.
+        <source>Creates a filesystem link between the old directory and freeyu directory.
 This is recommended if you want to share data between emulators.</source>
-        <translation>Cria um link no sistema de arquivos entre o diretório antigo e o diretório do Eden.
+        <translation>Cria um link no sistema de arquivos entre o diretório antigo e o diretório do freeyu.
 Isso é recomendado se você quiser compartilhar dados entre emuladores.</translation>
     </message>
     <message>
@@ -11986,17 +11986,17 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <location filename="../../src/yuzu/ryujinx_dialog.ui" line="26"/>
-        <source>Linking save data to Ryujinx lets both Ryujinx and Eden reference the same save files for your games.
+        <source>Linking save data to Ryujinx lets both Ryujinx and freeyu reference the same save files for your games.
 
-By selecting &quot;From Eden&quot;, previous save data stored in Ryujinx will be deleted, and vice versa for &quot;From Ryujinx&quot;.</source>
-        <translation>Vincular os dados salvos ao Ryujinx permite que tanto o Ryujinx quanto o Eden utilizem os mesmos arquivos de salvamento para seus jogos.
+By selecting &quot;From freeyu&quot;, previous save data stored in Ryujinx will be deleted, and vice versa for &quot;From Ryujinx&quot;.</source>
+        <translation>Vincular os dados salvos ao Ryujinx permite que tanto o Ryujinx quanto o freeyu utilizem os mesmos arquivos de salvamento para seus jogos.
 
-Ao selecionar &quot;Do Eden&quot;, os dados salvos anteriores armazenados no Ryujinx serão excluídos, e vice-versa para &quot;Do Ryujinx&quot;.</translation>
+Ao selecionar &quot;Do freeyu&quot;, os dados salvos anteriores armazenados no Ryujinx serão excluídos, e vice-versa para &quot;Do Ryujinx&quot;.</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/ryujinx_dialog.ui" line="40"/>
-        <source>From Eden</source>
-        <translation>Do Eden</translation>
+        <source>From freeyu</source>
+        <translation>Do freeyu</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/ryujinx_dialog.ui" line="47"/>

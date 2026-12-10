@@ -716,7 +716,7 @@ bool IsMotionController(unsigned vendor, unsigned product) {
     }
 }
 
-/// Controllers Steam Input hid that Eden opened again for their motion (vendor << 16 | product).
+/// Controllers Steam Input hid that freeyu opened again for their motion (vendor << 16 | product).
 /// Motion sources only: never offered as input devices.
 std::set<u32>& UnhiddenControllers() {
     static std::set<u32> unhidden;
@@ -787,7 +787,7 @@ void LogMotionHardware() {
 #endif
 }
 
-/// A controller Eden opened again under Steam Input for its motion alone
+/// A controller freeyu opened again under Steam Input for its motion alone
 bool IsUnhiddenController(SDL_Joystick* joystick) {
     const u32 id =
         static_cast<u32>(SDL_GetJoystickVendor(joystick)) << 16 | SDL_GetJoystickProduct(joystick);
@@ -848,7 +848,7 @@ void UnhideMotionControllers() {
 SDLDriver::SDLDriver(std::string input_engine_) : InputEngine(std::move(input_engine_)) {
     // Set our application name. Currently passed to DBus by SDL and visible to the user through
     // their desktop environment.
-    SDL_SetHint(SDL_HINT_APP_NAME, "Eden");
+    SDL_SetHint(SDL_HINT_APP_NAME, "freeyu");
 
     // Disable raw input. When enabled this setting causes SDL to die when a web applet opens
     SDL_SetHint(SDL_HINT_JOYSTICK_RAWINPUT, Settings::values.enable_raw_input ? "1" : "0");

@@ -1,6 +1,6 @@
 # How to Access Logs
 
-Use this when you need to review the logs to determine an issue or provide them to a member of the Eden team.
+Use this when you need to review the logs to determine an issue or provide them to a member of the freeyu team.
 
 **[See here](https://evilperson1337.notion.site/How-to-Access-Logs-2b057c2edaf68105a281fe1688a332d4) for an illustrated guide.**
 
@@ -8,7 +8,7 @@ Use this when you need to review the logs to determine an issue or provide them 
 
 ## Pre-Requisites
 
-- Eden installed and run at least once
+- freeyu installed and run at least once
 
 ---
 
@@ -16,23 +16,23 @@ Use this when you need to review the logs to determine an issue or provide them 
 
 ###  Windows
 
-*By default the Eden folder is stored in your AppData `C:\Users\<USER>\AppData\Roaming\Eden\log`, or the local **user** folder if you have a portable installation.*
+*By default the freeyu folder is stored in your AppData `C:\Users\<USER>\AppData\Roaming\freeyu\log`, or the local **user** folder if you have a portable installation.*
 
 <aside>
 
-1. Open Eden.
-2. Navigate to *File > Open Eden Folder > Log Folder*, a Windows explorer window will appear.
+1. Open freeyu.
+2. Navigate to *File > Open freeyu Folder > Log Folder*, a Windows explorer window will appear.
 3. Your log files are now here for your review or upload.
 </aside>
 
 ### Steam Deck
 
-*By default the Eden folder is stored in `/home/deck/.local/share/Eden`, or the local **user** folder if you have a portable installation.*
+*By default the freeyu folder is stored in `/home/deck/.local/share/freeyu`, or the local **user** folder if you have a portable installation.*
 
 <aside>
 
-1. Open Eden.
-2. Navigate to *File > Open Eden Folder > Log Folder*, a Dolphin file explorer window will appear.
+1. Open freeyu.
+2. Navigate to *File > Open freeyu Folder > Log Folder*, a Dolphin file explorer window will appear.
 3. Your log files are now here for your review or upload.
 </aside>
 
@@ -42,6 +42,6 @@ Use this when you need to review the logs to determine an issue or provide them 
 
 <aside>
 
-1. Open the Eden application on your device.
+1. Open the freeyu application on your device.
 2. Navigate to *Settings > Share Debug Logs.* You can either save it to your device or send it through some other manner supported by your device.
 </aside>

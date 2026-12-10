@@ -328,7 +328,7 @@ void DownloadAsset(const Common::Net::Asset& asset) {
         LOG_WARNING(Frontend, "Failed to create temporary directory: {}", ec.message());
         tmpDir = Common::FS::GetEdenPath(Common::FS::EdenPath::CacheDir) / "update" / "download";
     } else {
-        tmpDir = tmpDir / "eden" / "update" / "download";
+        tmpDir = tmpDir / "freeyu" / "update" / "download";
     }
 
     fs::remove_all(tmpDir);
@@ -373,7 +373,7 @@ void DownloadAsset(const Common::Net::Asset& asset) {
         // request the user to keep the old version or not...
         auto button = QtCommon::Frontend::Question(
             tr("Download Complete"),
-            tr("Would you like to keep the old version of Eden in a separate folder (%1)?")
+            tr("Would you like to keep the old version of freeyu in a separate folder (%1)?")
                 .arg(QString::fromStdString(oldDir.filename().string())));
 
         const auto qstaging = QString::fromStdString(stagingDir.string());
@@ -429,7 +429,7 @@ void DownloadAsset(const Common::Net::Asset& asset) {
 
         bool found = false;
         for (const auto& file : std::as_const(extracted)) {
-            if (file.contains(QStringLiteral("eden.exe"))) {
+            if (file.contains(QStringLiteral("freeyu.exe"))) {
                 found = true;
                 break;
             }
@@ -447,9 +447,9 @@ void DownloadAsset(const Common::Net::Asset& asset) {
         }
 
         // ...then run a small updater shim
-        const auto updater = appDir / "eden-updater.exe";
+        const auto updater = appDir / "freeyu-updater.exe";
         const auto cached_updater =
-            Common::FS::GetEdenPath(Common::FS::EdenPath::CacheDir) / "eden-updater.exe";
+            Common::FS::GetEdenPath(Common::FS::EdenPath::CacheDir) / "freeyu-updater.exe";
 
         const auto qcachedUpdater = QString::fromStdString(cached_updater.string());
         const auto qupdater = QString::fromStdString(updater.string());

@@ -100,9 +100,10 @@ class AboutFragment : Fragment() {
             }
         }
 
-        binding.buttonDiscord.setOnClickListener { openLink(getString(R.string.discord_link)) }
-        binding.buttonStoat.setOnClickListener { openLink(getString(R.string.stoat_link)) }
-        binding.buttonX.setOnClickListener { openLink(getString(R.string.x_link)) }
+        // freeyu has no community channels of its own yet; these are Eden's.
+        binding.buttonDiscord.visibility = View.GONE
+        binding.buttonStoat.visibility = View.GONE
+        binding.buttonX.visibility = View.GONE
         binding.buttonWebsite.setOnClickListener { openLink(getString(R.string.website_link)) }
         binding.buttonGithub.setOnClickListener { openLink(getString(R.string.github_link)) }
 

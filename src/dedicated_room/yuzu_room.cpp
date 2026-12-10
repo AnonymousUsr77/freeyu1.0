@@ -61,7 +61,7 @@ static void PrintHelp(const char* argv0) {
              "-g, --preferred-game    The preferred game for this room\n"
              "-i, --preferred-game-id The preferred game-id for this room\n"
              "-u, --username          The username used for announce\n"
-             "-a, --web-api-url       Eden Web API url\n"
+             "-a, --web-api-url       freeyu Web API url\n"
              "-b, --ban-list-file     The file for storing the room ban list\n"
              "-l, --log-file          The file for storing the room log\n"
              "-h, --help              Display this help and exit\n"
@@ -70,7 +70,7 @@ static void PrintHelp(const char* argv0) {
 }
 
 static void PrintVersion() {
-    LOG_INFO(Network, "Eden dedicated room {} {} Libnetwork: {}",
+    LOG_INFO(Network, "freeyu dedicated room {} {} Libnetwork: {}",
              std::string_view{Common::g_scm_branch}, std::string_view{Common::g_scm_desc},
              Network::network_version);
 }
@@ -155,7 +155,7 @@ void LaunchRoom(int argc, char** argv, bool called_by_option) {
     std::string username;
     std::string web_api_url;
     std::string ban_list_file;
-    std::string log_file = "eden-room.log";
+    std::string log_file = "freeyu-room.log";
     std::string bind_address;
     u64 preferred_game_id = 0;
     u32 port = Network::DefaultRoomPort;

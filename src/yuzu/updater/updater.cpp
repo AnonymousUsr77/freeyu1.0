@@ -21,7 +21,7 @@ namespace fs = std::filesystem;
 static bool waitForPid(uint64_t pid) {
     HANDLE h = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, DWORD(pid));
     if (!h) {
-        // the eden process already exited, or the pid is invalid in some way.
+        // the freeyu process already exited, or the pid is invalid in some way.
         // Either way just go forth and pray it's actually been closed.
         return GetLastError() == ERROR_INVALID_PARAMETER || GetLastError() == ERROR_FILE_NOT_FOUND;
     }
@@ -34,11 +34,11 @@ static bool waitForPid(uint64_t pid) {
 
 static void launchEden(fs::path app_dir, std::string_view message = "") {
     namespace bp = boost::process::v2;
-    const auto exe = fs::path{app_dir} / "eden.exe";
+    const auto exe = fs::path{app_dir} / "freeyu.exe";
 
     // TODO search through executables for Qt symbols or something
     if (!fs::exists(exe)) {
-        std::println(stderr, "eden.exe does not exist in the new directory.");
+        std::println(stderr, "freeyu.exe does not exist in the new directory.");
         return;
     }
 

@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Updates main icons for eden
+# Updates main icons for freeyu
 
 which magick || exit
 which optipng || exit
@@ -18,16 +18,16 @@ EDEN_BG_COLOR="dist/icon_variations/${VARIATION}_bgcolor"
 
 # Desktop / Windows / Qt icons
 
-EDEN_DESKTOP_SVG="dist/dev.eden_emu.eden.svg"
+EDEN_DESKTOP_SVG="dist/org.freeyu.freeyu.svg"
 
 cp "$EDEN_BASE_SVG" "$EDEN_DESKTOP_SVG"
 
-magick -density 256x256 -background transparent "$EDEN_BASE_SVG" -define icon:auto-resize -colors 256 dist/eden.ico || exit
-magick -density 256x256 -background transparent "$EDEN_BASE_SVG" -resize 256x256 dist/eden.bmp || exit
+magick -density 256x256 -background transparent "$EDEN_BASE_SVG" -define icon:auto-resize -colors 256 dist/freeyu.ico || exit
+magick -density 256x256 -background transparent "$EDEN_BASE_SVG" -resize 256x256 dist/freeyu.bmp || exit
 
-magick -size 256x256 -background transparent "$EDEN_BASE_SVG" -resize 256x256 dist/qt_themes/default/icons/256x256/eden.png || exit
+magick -size 256x256 -background transparent "$EDEN_BASE_SVG" -resize 256x256 dist/qt_themes/default/icons/256x256/freeyu.png || exit
 
-optipng -o7 dist/qt_themes/default/icons/256x256/eden.png
+optipng -o7 dist/qt_themes/default/icons/256x256/freeyu.png
 
 # Android adaptive icon (API 26+)
 
@@ -62,10 +62,10 @@ optipng -o7 "$EDEN_ANDROID_RES"/mipmap-*/ic_launcher.png
 # macOS
 # TODO: Update Assets.car too
 
-TMP_PNG="dist/eden-tmp.png"
+TMP_PNG="dist/freeyu-tmp.png"
 
 magick -size 1024x1024 -background none "$EDEN_BASE_SVG" "$TMP_PNG" || exit
 
-png2icns dist/eden.icns "$TMP_PNG" || echo 'non fatal'
+png2icns dist/freeyu.icns "$TMP_PNG" || echo 'non fatal'
 
 rm "$TMP_PNG"

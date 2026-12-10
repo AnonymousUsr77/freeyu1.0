@@ -1,6 +1,6 @@
 # Contributing
 
-Eden has lots of different ways that you can contribute to its efforts, even without knowing how to write code:
+freeyu has lots of different ways that you can contribute to its efforts, even without knowing how to write code:
 
 - Donate! This will help us live our lives, pay for infrastructure/testing hardware, and more
   - Liberapay: <https://liberapay.com/crueter>
@@ -12,7 +12,7 @@ Eden has lots of different ways that you can contribute to its efforts, even wit
 
 ## Code Contributions
 
-Eden is free, open-source, copyleft software, licensed under the terms of the [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html). You would do well to familiarize yourself with the GPL, [its FAQ](https://www.gnu.org/licenses/gpl-faq.html), and [free software as a concept](https://www.gnu.org/philosophy/free-sw.html) before contributing. If these terms are not acceptable to you, then you shouldn't contribute.
+freeyu is free, open-source, copyleft software, licensed under the terms of the [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html). You would do well to familiarize yourself with the GPL, [its FAQ](https://www.gnu.org/licenses/gpl-faq.html), and [free software as a concept](https://www.gnu.org/philosophy/free-sw.html) before contributing. If these terms are not acceptable to you, then you shouldn't contribute.
 
 ### Policies
 
@@ -78,4 +78,4 @@ To test your changes, ensure to read the [build documentation](./docs/Build.md) 
 
 Alongside the other contribution methods listed up top, you can also choose to contribute through documentation, organization, or community guides. These can be done either through the code contribution methods described above, or created externally and shared via our Discord community.
 
-If you have an external tool/page that you believe would be handy to integrate/link into Eden, please additionally email our developers at [`developers@eden-emu.dev`](mailto:developers@eden-emu.dev).
+If you have an external tool/page that you believe would be handy to integrate/link into freeyu, please additionally email our developers at [`developers@eden-emu.dev`](mailto:developers@eden-emu.dev).

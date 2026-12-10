@@ -79,7 +79,7 @@ struct ControllerConsoleState {
     std::vector<ProfileRequest> profile_requests;
     /// Bypass Steam Input took effect at startup: SDL opens the real controllers
     std::atomic<bool> steam_bypassed{false};
-    /// Whether Steam's virtual pads are around, and the models Steam hid that Eden opened again
+    /// Whether Steam's virtual pads are around, and the models Steam hid that freeyu opened again
     /// for their motion (vendor << 16 | product)
     std::atomic<bool> steam_pads_present{false};
     std::set<unsigned> steam_hidden_models;
@@ -95,7 +95,7 @@ struct ControllerConsoleState {
     return instance;
 }
 
-/// True when Eden was launched through Steam: Steam Input then wraps the controllers in
+/// True when freeyu was launched through Steam: Steam Input then wraps the controllers in
 /// virtual ones
 [[nodiscard]] inline bool RunningUnderSteam() {
     static const bool launched =
@@ -110,7 +110,7 @@ struct ControllerConsoleState {
     return RunningUnderSteam() && !state.steam_bypassed && state.steam_pads_present;
 }
 
-/// True for a controller model Steam hid that Eden opened again for its motion (never a player)
+/// True for a controller model Steam hid that freeyu opened again for its motion (never a player)
 [[nodiscard]] inline bool SteamHidModel(unsigned vendor, unsigned product) {
     auto& state = GetControllerConsoleState();
     std::scoped_lock lock{state.mutex};

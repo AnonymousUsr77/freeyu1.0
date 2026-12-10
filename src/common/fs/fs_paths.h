@@ -8,7 +8,7 @@
 
 // yuzu data directories
 
-inline constexpr const char *EDEN_DIR = "eden";
+inline constexpr const char *EDEN_DIR = "freeyu";
 inline constexpr const char *PORTABLE_DIR = "user";
 
 // Sub-directories contained within a yuzu data directory

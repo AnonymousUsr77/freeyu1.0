@@ -28,7 +28,7 @@ plugins {
  */
 val autoVersion = (((System.currentTimeMillis() / 1000) - 1451606400) / 10).toInt()
 
-val edenDir = project(":Eden").projectDir
+val edenDir = project(":freeyu").projectDir
 
 @Suppress("UnstableApiUsage")
 android {
@@ -63,7 +63,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.eden.eden_emulator"
+        applicationId = "org.freeyu.freeyu_emu"
         minSdk = 24
         targetSdk = 36
         versionName = getGitVersion()
@@ -178,34 +178,16 @@ android {
     }
 
     // appNameBase is used for the primary identifier
-    // this should be "Eden <flavorName>"
+    // this should be "freeyu <flavorName>"
     flavorDimensions.add("version")
     productFlavors {
         create("mainline") {
-            manifestPlaceholders += mapOf("appNameBase" to "Eden")
+            manifestPlaceholders += mapOf("appNameBase" to "freeyu")
             dimension = "version"
             isDefault = true
             minSdk = 33
 
-            resValue("string", "app_name_suffixed", "Eden")
-
-            ndk {
-                abiFilters += listOf("arm64-v8a")
-            }
-        }
-
-        create("genshinSpoof") {
-            manifestPlaceholders += mapOf("appNameBase" to "Eden Optimized")
-            dimension = "version"
-            minSdk = 35
-            resValue("string", "app_name_suffixed", "Eden Optimized")
-            applicationId = "com.miHoYo.Yuanshen"
-
-            externalNativeBuild {
-                cmake {
-                    arguments.add("-DGENSHIN_SPOOF=ON")
-                }
-            }
+            resValue("string", "app_name_suffixed", "freeyu")
 
             ndk {
                 abiFilters += listOf("arm64-v8a")
@@ -213,11 +195,11 @@ android {
         }
 
         create("legacy") {
-            manifestPlaceholders += mapOf("appNameBase" to "Eden Legacy")
+            manifestPlaceholders += mapOf("appNameBase" to "freeyu Legacy")
             dimension = "version"
             minSdk = 29
-            resValue("string", "app_name_suffixed", "Eden Legacy")
-            applicationId = "dev.legacy.eden_emulator"
+            resValue("string", "app_name_suffixed", "freeyu Legacy")
+            applicationId = "org.freeyu.freeyu_emu.legacy"
 
             externalNativeBuild {
                 cmake {
@@ -237,9 +219,9 @@ android {
         }
 
         create("chromeOS") {
-            manifestPlaceholders += mapOf("appNameBase" to "Eden ChromeOS")
+            manifestPlaceholders += mapOf("appNameBase" to "freeyu ChromeOS")
             dimension = "version"
-            resValue("string", "app_name_suffixed", "Eden ChromeOS")
+            resValue("string", "app_name_suffixed", "freeyu ChromeOS")
 
             ndk {
                 abiFilters += listOf("x86_64")
@@ -261,12 +243,12 @@ android {
     }
 
     productFlavors.all {
-        val currentName = manifestPlaceholders["appNameBase"] as? String ?: "Eden"
+        val currentName = manifestPlaceholders["appNameBase"] as? String ?: "freeyu"
         val suffix = if (isNightly) " Nightly" else ""
 
         // apply nightly suffix I/A
         resValue("string", "app_name_suffixed", "$currentName$suffix")
-        resValue("string", "app_name", "Eden$suffix")
+        resValue("string", "app_name", "freeyu$suffix")
     }
 
     sourceSets {

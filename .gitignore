@@ -58,7 +58,7 @@ CMakeSettings.json
 Thumbs.db
 
 # Artifacts
-eden-windows-msvc
+freeyu-windows-msvc
 artifacts
 *.AppImage*
 /install*

@@ -1,6 +1,6 @@
 # Building Older Commits
 
-Bisecting and debugging older versions of Eden can be difficult, as many of our submodules have been deleted or removed. However, work has been done to make this process as simple as possible for users.
+Bisecting and debugging older versions of freeyu can be difficult, as many of our submodules have been deleted or removed. However, work has been done to make this process as simple as possible for users.
 
 ## Script
 

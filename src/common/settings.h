@@ -223,7 +223,7 @@ struct Values {
         linkage, 5, 1, 30, "console_history_seconds", Category::LibraryApplet};
     SwitchableSetting<bool> console_history_gaps{linkage, false, "console_history_gaps",
                                                  Category::LibraryApplet};
-    /// Under Steam: Eden reads the real controllers instead of Steam's virtual ones. At startup.
+    /// Under Steam: freeyu reads the real controllers instead of Steam's virtual ones. At startup.
     SwitchableSetting<bool> console_bypass_steam{linkage, false, "console_bypass_steam",
                                                  Category::LibraryApplet};
     /// Modern Console: when a game only takes Joy-Cons, controllers act as Joy-Cons
@@ -815,7 +815,7 @@ struct Values {
                                     linkage, 0,    "rng_seed",       Category::System, Specialization::Hex,
                                     true,    true, &rng_seed_enabled};
     Setting<std::string> device_name{
-        linkage, "Eden", "device_name", Category::System, Specialization::Default, true, true};
+        linkage, "freeyu", "device_name", Category::System, Specialization::Default, true, true};
 
     Setting<s32> current_user{linkage, 0, "current_user", Category::System};
 
@@ -996,7 +996,7 @@ struct Values {
     // WebService
     Setting<std::string> web_api_url{linkage, "api.ynet-fun.xyz", "web_api_url",
                                      Category::WebService};
-    Setting<std::string> eden_username{linkage, "Eden", "eden_username",
+    Setting<std::string> eden_username{linkage, "freeyu", "eden_username",
                                        Category::WebService};
     // Add-Ons
     std::map<u64, std::vector<std::string>> disabled_addons;

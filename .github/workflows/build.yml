@@ -1,0 +1,119 @@
+# SPDX-FileCopyrightText: 2026 freeyu contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: build
+
+on:
+  push:
+    branches: [ master ]
+    tags: [ "*" ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android (arm64 APK)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ccache glslang-tools
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.cache/ccache
+            .cache/cpm
+          key: android-${{ hashFiles('src/android/**/*.kts', 'cpmfile.json', '**/cpmfile.json') }}-${{ github.sha }}
+          restore-keys: android-
+
+      - name: Build
+        working-directory: src/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleMainlineRelease -PYUZU_ANDROID_ARGS="-DUSE_CCACHE=ON"
+
+      - name: Collect APK
+        run: cp src/android/app/build/outputs/apk/mainline/release/app-mainline-release.apk freeyu-android-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freeyu-android-arm64
+          path: freeyu-android-arm64.apk
+
+  linux:
+    name: Linux (Clang 20)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang-20 clang-tools-20 lld-20 libstdc++-14-dev ccache ninja-build pkg-config \
+            nasm glslang-tools autoconf libtool jq \
+            libgl-dev libglu1-mesa-dev libegl-dev libxext-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
+            libxcb-xinerama0 libxcb-xkb1 libwayland-dev libudev-dev libusb-1.0-0-dev \
+            libpulse-dev libasound2-dev libhidapi-dev libva-dev libvdpau-dev
+          pip install --user "cmake>=3.31,<4"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ccache
+            .cache/cpm
+          key: linux-${{ hashFiles('cpmfile.json', '**/cpmfile.json') }}-${{ github.sha }}
+          restore-keys: linux-
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang-20 \
+            -DCMAKE_CXX_COMPILER=clang++-20 \
+            -DCMAKE_LINKER_TYPE=LLD \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCPMUTIL_FORCE_BUNDLED=ON \
+            -DYUZU_USE_BUNDLED_QT=ON \
+            -DYUZU_USE_BUNDLED_SDL3=ON \
+            -DYUZU_USE_BUNDLED_FFMPEG=ON \
+            -DYUZU_TESTS=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package
+        run: |
+          mkdir -p artifacts/freeyu-linux
+          cp build/bin/freeyu* artifacts/freeyu-linux/
+          cp LICENSE.txt README.md artifacts/freeyu-linux/
+          tar -C artifacts -czf freeyu-linux-x86_64.tar.gz freeyu-linux
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freeyu-linux-x86_64
+          path: freeyu-linux-x86_64.tar.gz

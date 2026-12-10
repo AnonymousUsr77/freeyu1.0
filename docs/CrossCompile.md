@@ -82,7 +82,7 @@ EOF
 
 Crossdev is not perfect, and you may face some challenges with packages that are not properly keyworded or have issues on specific architectures. These behaviors are, unfortunately, not well documented, and certain build systems such as Meson--and certain troublesome packages like GTK--are generally unfriendly towards cross-compilation.
 
-Thus, it may be desirable to emerge a minimal set of dependencies and allow Eden's build system to handle the rest for you. At a minimum, you *only* need standard system libraries (Crossdev does this for you), Qt, libdrm, and libva:
+Thus, it may be desirable to emerge a minimal set of dependencies and allow freeyu's build system to handle the rest for you. At a minimum, you *only* need standard system libraries (Crossdev does this for you), Qt, libdrm, and libva:
 
 ```sh
 sudo emerge-aarch64-unknown-linux-gnu dev-qt/qtbase:6 dev-qt/qtcharts:6 media-libs/libva x11-libs/libdrm
@@ -109,12 +109,12 @@ cmake --build build/aarch64
 And finally, run the compiled executable with QEMU!
 
 ```sh
-qemu-aarch64 build/aarch64/bin/eden
+qemu-aarch64 build/aarch64/bin/freeyu
 ```
 
 ## Windows from Linux
 
-You can compile Eden for Windows from a Linux host in one of two ways.
+You can compile freeyu for Windows from a Linux host in one of two ways.
 
 ### MinGW
 
@@ -122,7 +122,7 @@ This method is currently unsupported. Check back later.
 
 ### clang-cl (MSVC)
 
-This compiles Eden in the same way that our native Windows MSVC builds are made.
+This compiles freeyu in the same way that our native Windows MSVC builds are made.
 
 First off, you *must* have a host Qt installed. If you want localization, install Qt Tools as well. Take note of where it's located; usually this will be `/usr/lib/qt`, or `/usr/lib64/qt6`, or something along those lines. You will also need a Clang 21+ build with `clang-cl` support included. Most distributions will have this by default.
 
@@ -133,7 +133,7 @@ Finally, set up an xwin root. You can set this up wherever; automated setup may 
   splat --preserve-ms-arch-notation --include-debug-libs --output xwin
 ```
 
-A good place to put this would be in Eden's `.cache` directory.
+A good place to put this would be in freeyu's `.cache` directory.
 
 Once all of those are setup, configure:
 
@@ -170,7 +170,7 @@ cmake --build build/msvc-arm
 
 ## macOS from Linux
 
-This compiles Eden in the same way that our native macOS Clang builds are made.
+This compiles freeyu in the same way that our native macOS Clang builds are made.
 
 First off, you *must* have a host Qt installed. If you want localization, install Qt Tools as well. Take note of where it's located; usually this will be `/usr/lib/qt`, or `/usr/lib64/qt6`, or something along those lines. You will also need a Clang 21+ build with Darwin support included. Most distributions will have this by default.
 
@@ -193,7 +193,7 @@ chmod +x xmac
 ./xmac splat --accept-license
 ```
 
-A good place to put this would be in Eden's `.cache` directory.
+A good place to put this would be in freeyu's `.cache` directory.
 
 Once all of those are setup, configure:
 

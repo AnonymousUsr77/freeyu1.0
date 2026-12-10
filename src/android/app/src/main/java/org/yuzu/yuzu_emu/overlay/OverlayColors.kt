@@ -103,7 +103,7 @@ object OverlayColors {
     private val staticPalettes: List<Palette> by lazy {
         listOf(
             Palette("original", R.string.overlay_color_default, ORIGINAL_COLOR, emptyMap()),
-            Palette("eden", R.string.overlay_preset_eden, EDEN_PURPLE, byHeight(::edenColor)),
+            Palette("freeyu", R.string.overlay_preset_eden, EDEN_PURPLE, byHeight(::edenColor)),
             Palette("joycon", R.string.overlay_preset_joycon, JOY_BLUE, sideSplit(JOY_RED, JOY_BLUE)),
             Palette(
                 "super_famicom",
@@ -195,8 +195,8 @@ object OverlayColors {
 
     private fun resolveAppThemeOverlay(context: Context): Pair<Int, Map<String, Int>> {
         if (ThemeHelper.activeThemeStyleRes() == R.style.Theme_Eden_Main) {
-            val eden = staticPalettes.first { it.key == "eden" }
-            return eden.body to eden.overrides
+            val freeyu = staticPalettes.first { it.key == "freeyu" }
+            return freeyu.body to freeyu.overrides
         }
 
         val themeContext = ThemeHelper.themedContext(context)

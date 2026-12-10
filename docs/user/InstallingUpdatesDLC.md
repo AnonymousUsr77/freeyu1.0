@@ -1,10 +1,10 @@
-# User Handbook - Working with Updates/DLC in Eden
+# User Handbook - Working with Updates/DLC in freeyu
 
-Use this guide when you want to install Updates or DLC for your games in Eden.
+Use this guide when you want to install Updates or DLC for your games in freeyu.
 
 <aside>
 
-***NOTE***: This applies to separate Update/DLC files, not "merged" NSP/XCI's which include the base game and Updates/DLC applied on top of them in a single file.  These files work in Eden, but would not require the following steps.
+***NOTE***: This applies to separate Update/DLC files, not "merged" NSP/XCI's which include the base game and Updates/DLC applied on top of them in a single file.  These files work in freeyu, but would not require the following steps.
 
 </aside>
 
@@ -14,14 +14,14 @@ Use this guide when you want to install Updates or DLC for your games in Eden.
 
 ### Pre-Requisites
 
-1. Eden already setup and configured for your platform.
+1. freeyu already setup and configured for your platform.
 2. The Update/DLC file(s) you want to install
 
 ---
 
 ## Installing Updates/DLC
 
-1. Open Eden to the Main Window.
+1. Open freeyu to the Main Window.
 2. Select *File > Install Files to NAND...*.
 3. Navigate to the Update/DLC files you want to install.
     <aside>
