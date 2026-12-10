@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -21,7 +24,7 @@ IFileSystem::IFileSystem(Core::System& system_, FileSys::VirtualDir dir_, SizeGe
         {3, D<&IFileSystem::DeleteDirectory>, "DeleteDirectory"},
         {4, D<&IFileSystem::DeleteDirectoryRecursively>, "DeleteDirectoryRecursively"},
         {5, D<&IFileSystem::RenameFile>, "RenameFile"},
-        {6, nullptr, "RenameDirectory"},
+        {6, D<&IFileSystem::RenameDirectory>, "RenameDirectory"},
         {7, D<&IFileSystem::GetEntryType>, "GetEntryType"},
         {8, D<&IFileSystem::OpenFile>, "OpenFile"},
         {9, D<&IFileSystem::OpenDirectory>, "OpenDirectory"},
@@ -38,7 +41,7 @@ IFileSystem::IFileSystem(Core::System& system_, FileSys::VirtualDir dir_, SizeGe
 
 Result IFileSystem::CreateFile(const InLargeData<FileSys::Sf::Path, BufferAttr_HipcPointer> path,
                                s32 option, s64 size) {
-    LOG_DEBUG(Service_FS, "called. file={}, option=0x{:X}, size=0x{:08X}", path->str, option, size);
+    LOG_DEBUG(Service_FS, "called. file={}, option={:#x}, size={:#08x}", path->str, option, size);
 
     R_RETURN(backend->CreateFile(FileSys::Path(path->str), size));
 }
@@ -83,6 +86,14 @@ Result IFileSystem::RenameFile(
     LOG_DEBUG(Service_FS, "called. file '{}' to file '{}'", old_path->str, new_path->str);
 
     R_RETURN(backend->RenameFile(FileSys::Path(old_path->str), FileSys::Path(new_path->str)));
+}
+
+Result IFileSystem::RenameDirectory(
+    const InLargeData<FileSys::Sf::Path, BufferAttr_HipcPointer> old_path,
+    const InLargeData<FileSys::Sf::Path, BufferAttr_HipcPointer> new_path) {
+    LOG_DEBUG(Service_FS, "called. directory '{}' to directory '{}'", old_path->str, new_path->str);
+
+    R_RETURN(backend->RenameDirectory(FileSys::Path(old_path->str), FileSys::Path(new_path->str)));
 }
 
 Result IFileSystem::OpenFile(OutInterface<IFile> out_interface,
@@ -148,7 +159,7 @@ Result IFileSystem::GetTotalSpaceSize(
 Result IFileSystem::GetFileTimeStampRaw(
     Out<FileSys::FileTimeStampRaw> out_timestamp,
     const InLargeData<FileSys::Sf::Path, BufferAttr_HipcPointer> path) {
-    LOG_WARNING(Service_FS, "(Partial Implementation) called. file={}", path->str);
+    LOG_DEBUG(Service_FS, "(Partial Implementation) called. file={}", path->str);
 
     FileSys::FileTimeStampRaw vfs_timestamp{};
     R_TRY(backend->GetFileTimeStampRaw(&vfs_timestamp, FileSys::Path(path->str)));
@@ -160,11 +171,42 @@ Result IFileSystem::GetFileTimeStampRaw(
 Result IFileSystem::GetFileSystemAttribute(Out<FileSys::FileSystemAttribute> out_attribute) {
     LOG_WARNING(Service_FS, "(STUBBED) called");
 
+    constexpr s32 kEntryNameLengthMax = 0x80;
+    constexpr s32 kPathLengthMax = 0x300;
+
     FileSys::FileSystemAttribute savedata_attribute{};
+
     savedata_attribute.dir_entry_name_length_max_defined = true;
     savedata_attribute.file_entry_name_length_max_defined = true;
-    savedata_attribute.dir_entry_name_length_max = 0x40;
-    savedata_attribute.file_entry_name_length_max = 0x40;
+    savedata_attribute.dir_path_name_length_max_defined = true;
+    savedata_attribute.file_path_name_length_max_defined = true;
+
+    savedata_attribute.utf16_create_dir_path_len_max_defined = true;
+    savedata_attribute.utf16_delete_dir_path_len_max_defined = true;
+    savedata_attribute.utf16_rename_src_dir_path_len_max_defined = true;
+    savedata_attribute.utf16_rename_dest_dir_path_len_max_defined = true;
+    savedata_attribute.utf16_open_dir_path_len_max_defined = true;
+
+    savedata_attribute.utf16_dir_entry_name_length_max_defined = true;
+    savedata_attribute.utf16_file_entry_name_length_max_defined = true;
+    savedata_attribute.utf16_dir_path_name_length_max_defined = true;
+    savedata_attribute.utf16_file_path_name_length_max_defined = true;
+
+    savedata_attribute.dir_entry_name_length_max = kEntryNameLengthMax;
+    savedata_attribute.file_entry_name_length_max = kEntryNameLengthMax;
+    savedata_attribute.dir_path_name_length_max = kPathLengthMax;
+    savedata_attribute.file_path_name_length_max = kPathLengthMax;
+
+    savedata_attribute.utf16_create_dir_path_length_max = kPathLengthMax;
+    savedata_attribute.utf16_delete_dir_path_length_max = kPathLengthMax;
+    savedata_attribute.utf16_rename_src_dir_path_length_max = kPathLengthMax;
+    savedata_attribute.utf16_rename_dest_dir_path_length_max = kPathLengthMax;
+    savedata_attribute.utf16_open_dir_path_length_max = kPathLengthMax;
+
+    savedata_attribute.utf16_dir_entry_name_length_max = kEntryNameLengthMax;
+    savedata_attribute.utf16_file_entry_name_length_max = kEntryNameLengthMax;
+    savedata_attribute.utf16_dir_path_name_length_max = kPathLengthMax;
+    savedata_attribute.utf16_file_path_name_length_max = kPathLengthMax;
 
     *out_attribute = savedata_attribute;
     R_SUCCEED();

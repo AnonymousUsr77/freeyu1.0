@@ -1,10 +1,13 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "audio_core/adsp/apps/audio_renderer/command_list_processor.h"
 #include "audio_core/renderer/command/mix/volume.h"
 #include "common/fixed_point.h"
-#include "common/logging/log.h"
+#include "common/logging.h"
 
 namespace AudioCore::Renderer {
 /**
@@ -31,10 +34,10 @@ static void ApplyUniformGain(std::span<s32> output, std::span<const s32> input, 
 
 void VolumeCommand::Dump([[maybe_unused]] const AudioRenderer::CommandListProcessor& processor,
                          std::string& string) {
-    string += fmt::format("VolumeCommand");
-    string += fmt::format("\n\tinput {:02X}", input_index);
-    string += fmt::format("\n\toutput {:02X}", output_index);
-    string += fmt::format("\n\tvolume {:.8f}", volume);
+    string += std::format("VolumeCommand");
+    string += std::format("\n\tinput {:02X}", input_index);
+    string += std::format("\n\toutput {:02X}", output_index);
+    string += std::format("\n\tvolume {:.8f}", volume);
     string += "\n";
 }
 

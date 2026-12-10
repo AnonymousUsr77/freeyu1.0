@@ -1,6 +1,10 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2024 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <format>
 #include <set>
 #include <common/settings_input.h>
 #include <common/thread.h>
@@ -28,8 +32,8 @@ void Android::RegisterController(jobject j_input_device) {
     auto env = Common::Android::GetEnvForThread();
     const std::string guid = Common::Android::GetJString(
         env, static_cast<jstring>(
-                 env->CallObjectMethod(j_input_device, Common::Android::GetFreeyuDeviceGetGUID())));
-    const s32 port = env->CallIntMethod(j_input_device, Common::Android::GetFreeyuDeviceGetPort());
+                 env->CallObjectMethod(j_input_device, Common::Android::GetYuzuDeviceGetGUID())));
+    const s32 port = env->CallIntMethod(j_input_device, Common::Android::GetYuzuDeviceGetPort());
     const auto identifier = GetIdentifier(guid, static_cast<size_t>(port));
     PreSetController(identifier);
 
@@ -81,7 +85,7 @@ bool Android::IsVibrationEnabled([[maybe_unused]] const PadIdentifier& identifie
     if (device != input_devices.end()) {
         return Common::Android::RunJNIOnFiber<bool>([&](JNIEnv* env) {
             return static_cast<bool>(env->CallBooleanMethod(
-                device->second, Common::Android::GetFreeyuDeviceGetSupportsVibration()));
+                device->second, Common::Android::GetYuzuDeviceGetSupportsVibration()));
         });
     }
     return false;
@@ -92,9 +96,9 @@ std::vector<Common::ParamPackage> Android::GetInputDevices() const {
     auto env = Common::Android::GetEnvForThread();
     for (const auto& [key, value] : input_devices) {
         auto name_object = static_cast<jstring>(
-            env->CallObjectMethod(value, Common::Android::GetFreeyuDeviceGetName()));
+            env->CallObjectMethod(value, Common::Android::GetYuzuDeviceGetName()));
         const std::string name =
-            fmt::format("{} {}", Common::Android::GetJString(env, name_object), key.port);
+            std::format("{} {}", Common::Android::GetJString(env, name_object), key.port);
         devices.emplace_back(Common::ParamPackage{
             {"engine", GetEngineName()},
             {"display", std::move(name)},
@@ -107,11 +111,11 @@ std::vector<Common::ParamPackage> Android::GetInputDevices() const {
 
 std::set<s32> Android::GetDeviceAxes(JNIEnv* env, jobject& j_device) const {
     auto j_axes = static_cast<jobjectArray>(
-        env->CallObjectMethod(j_device, Common::Android::GetFreeyuDeviceGetAxes()));
+        env->CallObjectMethod(j_device, Common::Android::GetYuzuDeviceGetAxes()));
     std::set<s32> axes;
     for (int i = 0; i < env->GetArrayLength(j_axes); ++i) {
         jobject axis = env->GetObjectArrayElement(j_axes, i);
-        axes.insert(env->GetIntField(axis, Common::Android::GetIntegerValueField()));
+        axes.insert(env->CallIntMethod(axis, Common::Android::GetIntegerValueMethod()));
     }
     return axes;
 }
@@ -157,8 +161,8 @@ Common::ParamPackage Android::BuildButtonParamPackageForButton(PadIdentifier ide
 
 bool Android::MatchVID(Common::UUID device, const std::vector<std::string>& vids) const {
     for (size_t i = 0; i < vids.size(); ++i) {
-        auto fucker = device.RawString();
-        if (fucker.find(vids[i]) != std::string::npos) {
+        auto dev_str = device.RawString();
+        if (dev_str.find(vids[i]) != std::string::npos) {
             return true;
         }
     }
@@ -215,7 +219,7 @@ ButtonMapping Android::GetButtonMappingForDevice(const Common::ParamPackage& par
     jintArray j_keys = env->NewIntArray(static_cast<int>(keycode_ids.size()));
     env->SetIntArrayRegion(j_keys, 0, static_cast<int>(keycode_ids.size()), keycode_ids.data());
     auto j_has_keys_object = static_cast<jbooleanArray>(
-        env->CallObjectMethod(j_device, Common::Android::GetFreeyuDeviceHasKeys(), j_keys));
+        env->CallObjectMethod(j_device, Common::Android::GetYuzuDeviceHasKeys(), j_keys));
     jboolean isCopy = false;
     jboolean* j_has_keys = env->GetBooleanArrayElements(j_has_keys_object, &isCopy);
 
@@ -359,7 +363,7 @@ void Android::SendVibrations(JNIEnv* env, std::stop_token token) {
     if (device != input_devices.end()) {
         float average_intensity = static_cast<float>(
             (request.vibration.high_amplitude + request.vibration.low_amplitude) / 2.0);
-        env->CallVoidMethod(device->second, Common::Android::GetFreeyuDeviceVibrate(),
+        env->CallVoidMethod(device->second, Common::Android::GetYuzuDeviceVibrate(),
                             average_intensity);
     }
 }

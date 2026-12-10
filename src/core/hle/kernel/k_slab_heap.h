@@ -1,15 +1,18 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <atomic>
+#include <mutex>
 
 #include "common/assert.h"
 #include "common/atomic_ops.h"
 #include "common/common_funcs.h"
 #include "common/common_types.h"
-#include "common/spin_lock.h"
 
 namespace Kernel {
 
@@ -17,17 +20,14 @@ class KernelCore;
 
 namespace impl {
 
-class KSlabHeapImpl {
-    FREEYU_NON_COPYABLE(KSlabHeapImpl);
-    FREEYU_NON_MOVEABLE(KSlabHeapImpl);
-
+class KSlabHeapImpl : Common::NonCopyable, Common::NonMoveable {
 public:
     struct Node {
         Node* next{};
     };
 
 public:
-    constexpr KSlabHeapImpl() = default;
+    KSlabHeapImpl() = default;
 
     void Initialize() {
         ASSERT(m_head == nullptr);
@@ -65,16 +65,13 @@ public:
 
 private:
     std::atomic<Node*> m_head{};
-    Common::SpinLock m_lock;
+    std::mutex m_lock;
 };
 
 } // namespace impl
 
 template <bool SupportDynamicExpansion>
 class KSlabHeapBase : protected impl::KSlabHeapImpl {
-    FREEYU_NON_COPYABLE(KSlabHeapBase);
-    FREEYU_NON_MOVEABLE(KSlabHeapBase);
-
 private:
     size_t m_obj_size{};
     uintptr_t m_peak{};
@@ -149,7 +146,7 @@ public:
     size_t GetObjectIndex(const void* obj) const {
         if constexpr (SupportDynamicExpansion) {
             if (!this->Contains(reinterpret_cast<uintptr_t>(obj))) {
-                return std::numeric_limits<size_t>::max();
+                return (std::numeric_limits<size_t>::max)();
             }
         }
 

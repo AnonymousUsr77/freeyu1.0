@@ -1,13 +1,18 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <vector>
 #include "common/common_funcs.h"
 #include "common/common_types.h"
 #include "common/swap.h"
+#include "core/file_sys/content_meta_platform.h"
 #include "core/file_sys/vfs/vfs_types.h"
 
 namespace FileSys {
@@ -26,6 +31,7 @@ enum class TitleType : u8 {
     Update = 0x81,
     AOC = 0x82,
     DeltaTitle = 0x83,
+    DataPatch = 0x84,
 };
 
 enum class ContentRecordType : u8 {
@@ -36,6 +42,7 @@ enum class ContentRecordType : u8 {
     HtmlDocument = 4,
     LegalInformation = 5,
     DeltaFragment = 6,
+    Count,
 };
 
 struct ContentRecord {
@@ -43,11 +50,11 @@ struct ContentRecord {
     std::array<u8, 0x10> nca_id;
     std::array<u8, 0x6> size;
     ContentRecordType type;
-    INSERT_PADDING_BYTES(1);
+    u8 id_offset;
 };
 static_assert(sizeof(ContentRecord) == 0x38, "ContentRecord has incorrect size.");
 
-constexpr ContentRecord EMPTY_META_CONTENT_RECORD{{}, {}, {}, ContentRecordType::Meta, {}};
+constexpr ContentRecord EMPTY_META_CONTENT_RECORD{{}, {}, {}, ContentRecordType::Meta, 0};
 
 struct MetaRecord {
     u64_le title_id;
@@ -79,6 +86,7 @@ struct CNMTHeader {
     std::array<u8, 4> reserved3;
 };
 static_assert(sizeof(CNMTHeader) == 0x20, "CNMTHeader has incorrect size.");
+static_assert(offsetof(CNMTHeader, reserved) == 0xD, "CNMT platform has incorrect offset.");
 
 // A class representing the format used by NCA metadata files, typically named {}.cnmt.nca or
 // meta0.ncd. These describe which NCA's belong with which titles in the registered cache.
@@ -93,6 +101,7 @@ public:
     u64 GetTitleID() const;
     u32 GetTitleVersion() const;
     TitleType GetType() const;
+    ContentMetaPlatform GetPlatform() const;
 
     const std::vector<ContentRecord>& GetContentRecords() const;
     const std::vector<MetaRecord>& GetMetaRecords() const;
@@ -101,8 +110,8 @@ public:
     std::vector<u8> Serialize() const;
 
 private:
-    CNMTHeader header;
-    OptionalHeader opt_header;
+    CNMTHeader header{};
+    OptionalHeader opt_header{};
     std::vector<ContentRecord> content_records;
     std::vector<MetaRecord> meta_records;
 

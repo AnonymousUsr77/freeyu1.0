@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -5,11 +8,12 @@
 #include <optional>
 #include <random>
 
-#include <fmt/format.h>
+#include <format>
 
 #include "common/assert.h"
 #include "common/tiny_mt.h"
 #include "common/uuid.h"
+#include "common/random.h"
 
 namespace Common {
 
@@ -142,7 +146,7 @@ std::array<u8, 0x10> ConstructUUID(std::string_view uuid_string) {
 UUID::UUID(std::string_view uuid_string) : uuid{ConstructUUID(uuid_string)} {}
 
 std::string UUID::RawString() const {
-    return fmt::format("{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}"
+    return std::format("{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}"
                        "{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
                        uuid[0], uuid[1], uuid[2], uuid[3], uuid[4], uuid[5], uuid[6], uuid[7],
                        uuid[8], uuid[9], uuid[10], uuid[11], uuid[12], uuid[13], uuid[14],
@@ -150,7 +154,7 @@ std::string UUID::RawString() const {
 }
 
 std::string UUID::FormattedString() const {
-    return fmt::format("{:02x}{:02x}{:02x}{:02x}"
+    return std::format("{:02x}{:02x}{:02x}{:02x}"
                        "-{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-"
                        "{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
                        uuid[0], uuid[1], uuid[2], uuid[3], uuid[4], uuid[5], uuid[6], uuid[7],
@@ -175,21 +179,16 @@ u128 UUID::AsU128() const {
 }
 
 UUID UUID::MakeRandom() {
-    std::random_device device;
-
-    return MakeRandomWithSeed(device());
+    return MakeRandomWithSeed(Common::Random::Random32(0));
 }
 
 UUID UUID::MakeRandomWithSeed(u32 seed) {
     // Create and initialize our RNG.
     TinyMT rng;
     rng.Initialize(seed);
-
     UUID uuid;
-
     // Populate the UUID with random bytes.
     rng.GenerateRandomBytes(uuid.uuid.data(), sizeof(UUID));
-
     return uuid;
 }
 
@@ -206,6 +205,14 @@ UUID UUID::MakeRandomRFC4122V4() {
     //    time_hi_and_version field to the 4-bit version number from Section 4.1.3.
     uuid.uuid[6] = 0x40 | (uuid.uuid[6] & 0xF);
 
+    return uuid;
+}
+
+UUID UUID::MakeRFC4122V5(std::span<u8, 16> sha1) {
+    UUID uuid{};
+    std::memcpy(&uuid.uuid, sha1.data(), sha1.size());
+    uuid.uuid[8] = 0x80 | (uuid.uuid[8] & 0x3F);
+    uuid.uuid[6] = 0x50 | (uuid.uuid[6] & 0xF);
     return uuid;
 }
 

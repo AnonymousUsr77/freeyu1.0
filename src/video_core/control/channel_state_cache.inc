@@ -1,7 +1,11 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
+#include <memory>
 
 #include "video_core/control/channel_state.h"
 #include "video_core/control/channel_state_cache.h"
@@ -22,7 +26,11 @@ void ChannelSetupCaches<P>::CreateChannel(struct Tegra::Control::ChannelState& c
         if (!free_channel_ids.empty()) {
             auto id = free_channel_ids.front();
             free_channel_ids.pop_front();
-            new (&channel_storage[id]) P(channel);
+            // The slot still holds the erased channel's state: destroy it before building the new
+            // one in its place (a bare placement-new leaked each reused slot's state, e.g. the
+            // texture cache's four descriptor tables of up to 16 MiB each)
+            std::destroy_at(&channel_storage[id]);
+            std::construct_at(&channel_storage[id], channel);
             return id;
         }
         channel_storage.emplace_back(channel);
@@ -41,7 +49,7 @@ void ChannelSetupCaches<P>::CreateChannel(struct Tegra::Control::ChannelState& c
     AddressSpaceRef new_gpu_mem_ref{
         .ref_count = 1,
         .storage_id = address_spaces.size(),
-        .gpu_memory = channel.memory_manager.get(),
+        .gpu_memory = channel.memory_manager,
     };
     address_spaces.emplace(channel.memory_manager->GetID(), new_gpu_mem_ref);
     OnGPUASRegister(channel.memory_manager->GetID());

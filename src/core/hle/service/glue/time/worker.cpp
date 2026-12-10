@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -16,23 +19,6 @@
 #include "core/hle/service/sm/sm.h"
 
 namespace Service::Glue::Time {
-namespace {
-
-bool g_ig_report_network_clock_context_set{};
-Service::PSC::Time::SystemClockContext g_report_network_clock_context{};
-bool g_ig_report_ephemeral_clock_context_set{};
-Service::PSC::Time::SystemClockContext g_report_ephemeral_clock_context{};
-
-template <typename T>
-T GetSettingsItemValue(std::shared_ptr<Service::Set::ISystemSettingsServer>& set_sys,
-                       const char* category, const char* name) {
-    T v{};
-    auto res = set_sys->GetSettingsItemValueImpl(v, category, name);
-    ASSERT(res == ResultSuccess);
-    return v;
-}
-
-} // namespace
 
 TimeWorker::TimeWorker(Core::System& system, StandardSteadyClockResource& steady_clock_resource,
                        FileTimestampWorker& file_timestamp_worker)
@@ -43,16 +29,11 @@ TimeWorker::TimeWorker(Core::System& system, StandardSteadyClockResource& steady
                                                           "Glue:TimeWorker:SteadyClockTimerEvent")},
       m_timer_file_system{m_ctx.CreateEvent("Glue:TimeWorker:FileTimeTimerEvent")},
       m_alarm_worker{m_system, m_steady_clock_resource}, m_pm_state_change_handler{m_alarm_worker} {
-    g_ig_report_network_clock_context_set = false;
-    g_report_network_clock_context = {};
-    g_ig_report_ephemeral_clock_context_set = false;
-    g_report_ephemeral_clock_context = {};
-
     m_timer_steady_clock_timing_event = Core::Timing::CreateEvent(
         "Time::SteadyClockEvent",
         [this](s64 time,
                std::chrono::nanoseconds ns_late) -> std::optional<std::chrono::nanoseconds> {
-            m_timer_steady_clock->Signal();
+            m_timer_steady_clock->Signal(m_system.Kernel());
             return std::nullopt;
         });
 
@@ -60,19 +41,19 @@ TimeWorker::TimeWorker(Core::System& system, StandardSteadyClockResource& steady
         "Time::SteadyClockEvent",
         [this](s64 time,
                std::chrono::nanoseconds ns_late) -> std::optional<std::chrono::nanoseconds> {
-            m_timer_file_system->Signal();
+            m_timer_file_system->Signal(m_system.Kernel());
             return std::nullopt;
         });
 }
 
 TimeWorker::~TimeWorker() {
-    m_local_clock_event->Signal();
-    m_network_clock_event->Signal();
-    m_ephemeral_clock_event->Signal();
+    m_local_clock_event->Signal(m_system.Kernel());
+    m_network_clock_event->Signal(m_system.Kernel());
+    m_ephemeral_clock_event->Signal(m_system.Kernel());
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
 
     m_thread.request_stop();
-    m_event->Signal();
+    m_event->Signal(m_system.Kernel());
     m_thread.join();
 
     m_ctx.CloseEvent(m_event);
@@ -80,6 +61,14 @@ TimeWorker::~TimeWorker() {
     m_ctx.CloseEvent(m_timer_steady_clock);
     m_system.CoreTiming().UnscheduleEvent(m_timer_file_system_timing_event);
     m_ctx.CloseEvent(m_timer_file_system);
+}
+
+template <typename T>
+T TimeWorker::GetSettingsItemValue(const std::string& category, const std::string& name) {
+    T v{};
+    auto res = m_set_sys->GetSettingsItemValueImpl(v, category, name);
+    ASSERT(res == ResultSuccess);
+    return v;
 }
 
 void TimeWorker::Initialize(std::shared_ptr<Service::PSC::Time::StaticService> time_sm,
@@ -91,8 +80,8 @@ void TimeWorker::Initialize(std::shared_ptr<Service::PSC::Time::StaticService> t
 
     m_alarm_worker.Initialize(m_time_m);
 
-    auto steady_clock_interval_m = GetSettingsItemValue<s32>(
-        m_set_sys, "time", "standard_steady_clock_rtc_update_interval_minutes");
+    auto steady_clock_interval_m =
+        GetSettingsItemValue<s32>("time", "standard_steady_clock_rtc_update_interval_minutes");
 
     auto one_minute_ns{
         std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::minutes(1)).count()};
@@ -102,8 +91,7 @@ void TimeWorker::Initialize(std::shared_ptr<Service::PSC::Time::StaticService> t
                                                std::chrono::nanoseconds(steady_clock_interval_ns),
                                                m_timer_steady_clock_timing_event);
 
-    auto fs_notify_time_s =
-        GetSettingsItemValue<s32>(m_set_sys, "time", "notify_time_to_fs_interval_seconds");
+    auto fs_notify_time_s = GetSettingsItemValue<s32>("time", "notify_time_to_fs_interval_seconds");
     auto one_second_ns{
         std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::seconds(1)).count()};
     s64 fs_notify_time_ns{fs_notify_time_s * one_second_ns};
@@ -182,19 +170,19 @@ void TimeWorker::ThreadFunc(std::stop_token stop_token) {
             return;
 
         case EventType::PowerStateChange:
-            m_alarm_worker.GetEvent().Clear();
+            m_alarm_worker.GetEvent().Clear(m_system.Kernel());
             if (m_pm_state_change_handler.m_priority <= 1) {
                 m_alarm_worker.OnPowerStateChanged();
             }
             break;
 
         case EventType::SignalAlarms:
-            m_alarm_worker.GetTimerEvent().Clear();
+            m_alarm_worker.GetTimerEvent().Clear(m_system.Kernel());
             m_time_m->CheckAndSignalAlarms();
             break;
 
         case EventType::UpdateLocalSystemClock: {
-            m_local_clock_event->Clear();
+            m_local_clock_event->Clear(m_system.Kernel());
 
             Service::PSC::Time::SystemClockContext context{};
             R_ASSERT(m_local_clock->GetSystemClockContext(&context));
@@ -205,7 +193,7 @@ void TimeWorker::ThreadFunc(std::stop_token stop_token) {
         }
 
         case EventType::UpdateNetworkSystemClock: {
-            m_network_clock_event->Clear();
+            m_network_clock_event->Clear(m_system.Kernel());
 
             Service::PSC::Time::SystemClockContext context{};
             R_ASSERT(m_network_clock->GetSystemClockContext(&context));
@@ -218,14 +206,14 @@ void TimeWorker::ThreadFunc(std::stop_token stop_token) {
             }
 
             [[maybe_unused]] auto offset_before{
-                g_ig_report_network_clock_context_set ? g_report_network_clock_context.offset : 0};
+                m_ig_report_network_clock_context_set ? m_report_network_clock_context.offset : 0};
             // TODO system report "standard_netclock_operation"
             //              "clock_time" = time
             //              "context_offset_before" = offset_before
             //              "context_offset_after"  = context.offset
-            g_report_network_clock_context = context;
-            if (!g_ig_report_network_clock_context_set) {
-                g_ig_report_network_clock_context_set = true;
+            m_report_network_clock_context = context;
+            if (!m_ig_report_network_clock_context_set) {
+                m_ig_report_network_clock_context_set = true;
             }
 
             m_file_timestamp_worker.SetFilesystemPosixTime();
@@ -233,7 +221,7 @@ void TimeWorker::ThreadFunc(std::stop_token stop_token) {
         }
 
         case EventType::UpdateEphemeralSystemClock: {
-            m_ephemeral_clock_event->Clear();
+            m_ephemeral_clock_event->Clear(m_system.Kernel());
 
             Service::PSC::Time::SystemClockContext context{};
             auto res = m_ephemeral_clock->GetSystemClockContext(&context);
@@ -247,35 +235,35 @@ void TimeWorker::ThreadFunc(std::stop_token stop_token) {
                 break;
             }
 
-            [[maybe_unused]] auto offset_before{g_ig_report_ephemeral_clock_context_set
-                                                    ? g_report_ephemeral_clock_context.offset
+            [[maybe_unused]] auto offset_before{m_ig_report_ephemeral_clock_context_set
+                                                    ? m_report_ephemeral_clock_context.offset
                                                     : 0};
             // TODO system report "ephemeral_netclock_operation"
             //              "clock_time" = time
             //              "context_offset_before" = offset_before
             //              "context_offset_after"  = context.offset
-            g_report_ephemeral_clock_context = context;
-            if (!g_ig_report_ephemeral_clock_context_set) {
-                g_ig_report_ephemeral_clock_context_set = true;
+            m_report_ephemeral_clock_context = context;
+            if (!m_ig_report_ephemeral_clock_context_set) {
+                m_ig_report_ephemeral_clock_context_set = true;
             }
             break;
         }
 
         case EventType::UpdateSteadyClock:
-            m_timer_steady_clock->Clear();
+            m_timer_steady_clock->Clear(m_system.Kernel());
 
             m_steady_clock_resource.UpdateTime();
             m_time_m->SetStandardSteadyClockBaseTime(m_steady_clock_resource.GetTime());
             break;
 
         case EventType::UpdateFileTimestamp:
-            m_timer_file_system->Clear();
+            m_timer_file_system->Clear(m_system.Kernel());
 
             m_file_timestamp_worker.SetFilesystemPosixTime();
             break;
 
         case EventType::AutoCorrect: {
-            m_standard_user_auto_correct_clock_event->Clear();
+            m_standard_user_auto_correct_clock_event->Clear(m_system.Kernel());
 
             bool automatic_correction{};
             R_ASSERT(m_time_sm->IsStandardUserSystemClockAutomaticCorrectionEnabled(

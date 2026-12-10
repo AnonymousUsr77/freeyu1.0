@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -14,6 +17,10 @@
 
 #include "common/common_types.h"
 #include "core/file_sys/vfs/vfs_types.h"
+#include "core/hle/service/os/event.h"
+#include "audio_core/host.h"
+#include "core/hle/service/kernel_helpers.h"
+#include "video_core/host.h"
 
 namespace Core::Frontend {
 class EmuWindow;
@@ -40,7 +47,8 @@ enum class ResultStatus : u16;
 } // namespace Loader
 
 namespace Core::Memory {
-struct CheatEntry;
+struct CheatList;
+struct RuntimeCheatInfo;
 class Memory;
 } // namespace Core::Memory
 
@@ -104,10 +112,6 @@ namespace Core::HID {
 class HIDCore;
 }
 
-namespace Network {
-class RoomNetwork;
-}
-
 namespace Tools {
 class RenderdocAPI;
 }
@@ -122,7 +126,6 @@ class GPUDirtyMemoryManager;
 class PerfStats;
 class Reporter;
 class SpeedLimiter;
-class TelemetrySession;
 
 struct PerfStatsResults;
 
@@ -141,7 +144,7 @@ enum class SystemResultStatus : u32 {
     ErrorLoader,         ///< The base for loader errors (too many to repeat)
 };
 
-class System {
+class System final : public ::AudioCore::Host, public VideoCore::Host {
 public:
     using CurrentBuildProcessID = std::array<u8, 0x20>;
 
@@ -174,13 +177,13 @@ public:
     void Pause();
 
     /// Check if the core is currently paused.
-    [[nodiscard]] bool IsPaused() const;
+    [[nodiscard]] bool IsPaused() const override;
 
     /// Shutdown the main emulated process.
     void ShutdownMainProcess();
 
     /// Check if the core is shutting down.
-    [[nodiscard]] bool IsShuttingDown() const;
+    [[nodiscard]] bool IsShuttingDown() const override;
 
     /// Set the shutting down state.
     void SetShuttingDown(bool shutting_down);
@@ -216,20 +219,14 @@ public:
      * application).
      * @returns True if the emulated system is powered on, otherwise false.
      */
-    [[nodiscard]] bool IsPoweredOn() const;
-
-    /// Gets a reference to the telemetry session for this emulation session.
-    [[nodiscard]] Core::TelemetrySession& TelemetrySession();
-
-    /// Gets a reference to the telemetry session for this emulation session.
-    [[nodiscard]] const Core::TelemetrySession& TelemetrySession() const;
+    [[nodiscard]] bool IsPoweredOn() const override;
 
     /// Prepare the core emulation for a reschedule
     void PrepareReschedule(u32 core_index);
 
     std::span<GPUDirtyMemoryManager> GetGPUDirtyMemoryManager();
 
-    void GatherGPUDirtyMemory(std::function<void(PAddr, size_t)>& callback);
+    void GatherGPUDirtyMemory(std::function<void(PAddr, size_t)>& callback) override;
 
     [[nodiscard]] size_t GetCurrentHostThreadID() const;
 
@@ -255,13 +252,13 @@ public:
     [[nodiscard]] const Core::Memory::Memory& ApplicationMemory() const;
 
     /// Gets a mutable reference to the GPU interface
-    [[nodiscard]] Tegra::GPU& GPU();
+    [[nodiscard]] Tegra::GPU& GPU() override;
 
     /// Gets an immutable reference to the GPU interface.
     [[nodiscard]] const Tegra::GPU& GPU() const;
 
     /// Gets a mutable reference to the Host1x interface
-    [[nodiscard]] Tegra::Host1x::Host1x& Host1x();
+    [[nodiscard]] Tegra::Host1x::Host1x& Host1x() override;
 
     /// Gets an immutable reference to the Host1x interface.
     [[nodiscard]] const Tegra::Host1x::Host1x& Host1x() const;
@@ -273,7 +270,7 @@ public:
     [[nodiscard]] const VideoCore::RendererBase& Renderer() const;
 
     /// Gets a mutable reference to the audio interface
-    [[nodiscard]] AudioCore::AudioCore& AudioCore();
+    [[nodiscard]] AudioCore::AudioCore& AudioCore() override;
 
     /// Gets an immutable reference to the audio interface.
     [[nodiscard]] const AudioCore::AudioCore& AudioCore() const;
@@ -328,12 +325,12 @@ public:
 
     [[nodiscard]] u64 GetApplicationProcessProgramID() const;
 
+    [[nodiscard]] u64 GetProgramIdForProcessId(u64 process_id) const;
+
+    [[nodiscard]] u64 ResolveCallerProgramId(u64 process_id) const;
+
     /// Gets the name of the current game
     [[nodiscard]] Loader::ResultStatus GetGameName(std::string& out) const;
-
-    void SetStatus(SystemResultStatus new_status, const char* details);
-
-    [[nodiscard]] const std::string& GetStatusDetails() const;
 
     [[nodiscard]] Loader::AppLoader& GetAppLoader();
     [[nodiscard]] const Loader::AppLoader& GetAppLoader() const;
@@ -345,9 +342,16 @@ public:
 
     [[nodiscard]] FileSys::VirtualFilesystem GetFilesystem() const;
 
-    void RegisterCheatList(const std::vector<Memory::CheatEntry>& list,
+    /// Cheats of every process are kept, but only those of the application process run.
+    void RegisterCheatList(Kernel::KProcess& process, Memory::CheatList list,
                            const std::array<u8, 0x20>& build_id, u64 main_region_begin,
                            u64 main_region_size);
+    /// Must be called before the process is released.
+    void UnregisterCheatList(const Kernel::KProcess& process);
+    /// Cheats of the application process.
+    [[nodiscard]] std::vector<Memory::RuntimeCheatInfo> GetRuntimeCheats() const;
+    /// Toggles a cheat, or every regular cheat in a submenu or in the whole menu (CHEAT_MENU_ROOT)
+    bool SetCheatEnabled(u32 id, bool enabled);
 
     void SetFrontendAppletSet(Service::AM::Frontend::FrontendAppletSet&& set);
 
@@ -368,10 +372,7 @@ public:
     [[nodiscard]] Service::FileSystem::FileSystemController& GetFileSystemController();
     [[nodiscard]] const Service::FileSystem::FileSystemController& GetFileSystemController() const;
 
-    void RegisterContentProvider(FileSys::ContentProviderUnionSlot slot,
-                                 FileSys::ContentProvider* provider);
-
-    void ClearContentProvider(FileSys::ContentProviderUnionSlot slot);
+    void RegisterContentProvider(FileSys::ContentProviderUnionSlot slot, FileSys::ContentProvider* provider);
 
     [[nodiscard]] const Reporter& GetReporter() const;
 
@@ -386,12 +387,6 @@ public:
 
     [[nodiscard]] Core::Debugger& GetDebugger();
     [[nodiscard]] const Core::Debugger& GetDebugger() const;
-
-    /// Gets a mutable reference to the Room Network.
-    [[nodiscard]] Network::RoomNetwork& GetRoomNetwork();
-
-    /// Gets an immutable reference to the Room Network.
-    [[nodiscard]] const Network::RoomNetwork& GetRoomNetwork() const;
 
     [[nodiscard]] Tools::RenderdocAPI& GetRenderdocAPI();
 
@@ -408,13 +403,28 @@ public:
     void RegisterCoreThread(std::size_t id);
 
     /// Register a host thread as an auxiliary thread.
-    void RegisterHostThread();
+    void RegisterHostThread() override;
 
-    /// Enter CPU Microprofile
-    void EnterCPUProfile();
+    [[nodiscard]] u64 GPUTicks() override;
 
-    /// Exit CPU Microprofile
-    void ExitCPUProfile();
+    [[nodiscard]] std::chrono::nanoseconds GlobalTimeNs() override;
+    [[nodiscard]] std::chrono::microseconds GlobalTimeUs() override;
+    [[nodiscard]] std::shared_ptr<Timing::EventType> CreateTimingEvent(
+        std::string name, TimedCallback&& callback) override;
+    void ScheduleLoopingEvent(std::chrono::nanoseconds start_time,
+                              std::chrono::nanoseconds resched_time,
+                              const std::shared_ptr<Timing::EventType>& event) override;
+    void UnscheduleEvent(const std::shared_ptr<Timing::EventType>& event) override;
+    void SignalEvent(Kernel::KEvent& event) override;
+    void ClearEvent(Kernel::KEvent& event) override;
+    void OpenProcess(Kernel::KProcess& process) override;
+    void CloseProcess(Kernel::KProcess& process) override;
+    [[nodiscard]] Memory::GuestMemoryAccess& ProcessMemory(Kernel::KProcess& process) override;
+    [[nodiscard]] Common::ProcessAddress TransferMemoryAddress(
+        Kernel::KTransferMemory& transfer_memory) override;
+    [[nodiscard]] const u8* DeviceMemoryBase() override;
+    [[nodiscard]] Core::Memory::GuestMemoryAccess& ApplicationGuestMemory() override;
+    void EndGameFrame() override;
 
     /// Tells if system is running on multicore.
     [[nodiscard]] bool IsMulticore() const;
@@ -442,11 +452,12 @@ public:
      */
     void ExecuteProgram(std::size_t program_index);
 
-    /**
-     * Gets a reference to the user channel stack.
-     * It is used to transfer data between programs.
-     */
-    [[nodiscard]] std::deque<std::vector<u8>>& GetUserChannel();
+    [[nodiscard]] std::vector<std::vector<u8>>& GetUserChannel();
+    [[nodiscard]] std::vector<std::vector<u8>>& GetGeneralChannel();
+    void PushGeneralChannelData(std::vector<u8>&& data);
+    bool TryPopGeneralChannel(std::vector<u8>& out_data);
+    [[nodiscard]] Service::Event& GetGeneralChannelEvent();
+    [[nodiscard]] const std::string& GetCurrentApplicationFilePath() const;
 
     /// Type used for the frontend to designate a callback for System to exit the application.
     using ExitCallback = std::function<void()>;
@@ -460,10 +471,13 @@ public:
     /// Instructs the frontend to exit the application.
     void Exit();
 
+    using ApplicationChangedCallback = std::function<void(u64 program_id)>;
+    void RegisterApplicationChangedCallback(ApplicationChangedCallback&& callback);
+    void NotifyApplicationChanged(u64 program_id);
+
     /// Applies any changes to settings to this core instance.
     void ApplySettings();
 
-private:
     struct Impl;
     std::unique_ptr<Impl> impl;
 };

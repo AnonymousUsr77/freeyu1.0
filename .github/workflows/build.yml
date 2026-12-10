@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 freeyu contributors
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 name: build
 
@@ -12,46 +12,100 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Let a running pull request build (e.g. the APK) finish; a newer push waits in the queue.
+  cancel-in-progress: ${{ github.event_name != 'pull_request' }}
 
 jobs:
-  linux:
-    name: Linux (Qt 6)
+  android:
+    name: Android (arm64 APK)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 0
 
-      - name: Install dependencies
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential ccache cmake ninja-build pkg-config nasm glslang-tools \
-            libboost-context-dev libboost-dev libfmt-dev liblz4-dev libzstd-dev \
-            nlohmann-json3-dev libopus-dev libssl-dev libusb-1.0-0-dev catch2 \
-            libavcodec-dev libavfilter-dev libavutil-dev libswscale-dev libva-dev \
-            libsdl2-dev libgl-dev libxkbcommon-dev zlib1g-dev libenet-dev libsimpleini-dev \
-            qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools
+          sudo apt-get install -y --no-install-recommends ccache glslang-tools
 
-      - name: Set up ccache
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
-          path: ~/.cache/ccache
-          key: ${{ runner.os }}-ccache-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-ccache-
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.cache/ccache
+            .cache/cpm
+          key: android-${{ hashFiles('src/android/**/*.kts', 'cpmfile.json', '**/cpmfile.json') }}-${{ github.sha }}
+          restore-keys: android-
+
+      - name: Build
+        working-directory: src/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleMainlineRelease -PYUZU_ANDROID_ARGS="-DUSE_CCACHE=ON"
+
+      - name: Collect APK
+        run: cp src/android/app/build/outputs/apk/mainline/release/app-mainline-release.apk freeyu-android-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freeyu-android-arm64
+          path: freeyu-android-arm64.apk
+
+  linux:
+    name: Linux (Clang)
+    runs-on: ubuntu-24.04
+    # Eden's code needs a newer C++ standard library than Ubuntu 24.04 has.
+    container: ubuntu:26.04
+    steps:
+      - name: Install dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git curl xz-utils patch python3 build-essential perl file unzip \
+            clang clang-tools lld cmake ccache ninja-build pkg-config \
+            nasm glslang-tools autoconf libtool jq \
+            libgl-dev libglu1-mesa-dev libegl-dev libdrm-dev libx11-dev libxext-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
+            libxcb-xinerama0 libxcb-xkb1 libwayland-dev libudev-dev libusb-1.0-0-dev \
+            libpulse-dev libasound2-dev libhidapi-dev libva-dev libvdpau-dev
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ccache
+            .cache/cpm
+          key: linux-${{ hashFiles('cpmfile.json', '**/cpmfile.json') }}-${{ github.sha }}
+          restore-keys: linux-
 
       - name: Configure
         run: |
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_LINKER_TYPE=LLD \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DENABLE_QT6=ON \
-            -DENABLE_QT_TRANSLATION=ON \
-            -DFREEYU_USE_BUNDLED_FFMPEG=OFF \
-            -DFREEYU_TESTS=ON
+            -DCPMUTIL_FORCE_BUNDLED=ON \
+            -DYUZU_USE_BUNDLED_QT=ON \
+            -DYUZU_USE_BUNDLED_SDL3=ON \
+            -DYUZU_USE_BUNDLED_FFMPEG=ON \
+            -DYUZU_USE_BUNDLED_OPENSSL=ON \
+            -Dlibusb_FORCE_SYSTEM=ON \
+            -DYUZU_TESTS=ON
 
       - name: Build
         run: cmake --build build
@@ -62,7 +116,7 @@ jobs:
       - name: Package
         run: |
           mkdir -p artifacts/freeyu-linux
-          cp build/bin/freeyu build/bin/freeyu-cmd build/bin/freeyu-room artifacts/freeyu-linux/
+          cp build/bin/freeyu* artifacts/freeyu-linux/
           cp LICENSE.txt README.md artifacts/freeyu-linux/
           tar -C artifacts -czf freeyu-linux-x86_64.tar.gz freeyu-linux
 
@@ -70,50 +124,3 @@ jobs:
         with:
           name: freeyu-linux-x86_64
           path: freeyu-linux-x86_64.tar.gz
-
-  android:
-    name: Android (APK)
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 0
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ccache glslang-tools
-
-      - name: Set up caches
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-            ~/.cache/ccache
-          key: ${{ runner.os }}-android-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-android-
-
-      - name: Build APK
-        working-directory: src/android
-        env:
-          NDK_CCACHE: /usr/bin/ccache
-        run: |
-          chmod +x ./gradlew
-          ./gradlew assembleMainlineRelease
-
-      - name: Package
-        run: |
-          cp src/android/app/build/outputs/apk/mainline/release/app-mainline-release.apk freeyu-android-arm64.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: freeyu-android-arm64
-          path: freeyu-android-arm64.apk

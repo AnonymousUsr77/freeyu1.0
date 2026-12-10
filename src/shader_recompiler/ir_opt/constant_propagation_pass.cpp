@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -5,8 +8,8 @@
 #include <functional>
 #include <tuple>
 #include <type_traits>
-
-#include "common/bit_cast.h"
+#include <bit>
+#include <numeric>
 #include "shader_recompiler/environment.h"
 #include "shader_recompiler/exception.h"
 #include "shader_recompiler/frontend/ir/ir_emitter.h"
@@ -533,7 +536,7 @@ template <IR::Opcode op, typename Dest, typename Source>
 void FoldBitCast(IR::Inst& inst, IR::Opcode reverse) {
     const IR::Value value{inst.Arg(0)};
     if (value.IsImmediate()) {
-        inst.ReplaceUsesWith(IR::Value{Common::BitCast<Dest>(Arg<Source>(value))});
+        inst.ReplaceUsesWith(IR::Value{std::bit_cast<Dest>(Arg<Source>(value))});
         return;
     }
     IR::Inst* const arg_inst{value.InstRecursive()};
@@ -648,6 +651,73 @@ IR::Value GetThroughCast(IR::Value value, IR::Opcode expected_cast) {
     return value;
 }
 
+u32 QuadButterflyMask(const IR::Inst& inst) {
+    if (inst.GetOpcode() == IR::Opcode::QuadSwap) {
+        const IR::Value direction{inst.Arg(1)};
+        if (!direction.IsImmediate()) {
+            return 0;
+        }
+        return direction.U32() + 1;
+    }
+    if (inst.GetOpcode() != IR::Opcode::ShuffleButterfly) {
+        return 0;
+    }
+    const IR::Value index{inst.Arg(1)};
+    const IR::Value clamp{inst.Arg(2)};
+    const IR::Value segmentation_mask{inst.Arg(3)};
+    if (!index.IsImmediate() || !clamp.IsImmediate() || !segmentation_mask.IsImmediate()) {
+        return 0;
+    }
+    if (clamp.U32() != 3 || segmentation_mask.U32() != 28) {
+        return 0;
+    }
+    return index.U32();
+}
+
+// Maxwell can form a coarse fragment derivative by broadcasting lane 0,
+// subtracting the current pixel, then broadcasting lane 1 (X) or 2 (Y).
+void FoldQuadDerivative(IR::Block& block, IR::Inst& inst) {
+    const IR::Value lane{inst.Arg(1).Resolve()};
+    if (!lane.IsImmediate() || (lane.U32() != 1 && lane.U32() != 2)) {
+        return;
+    }
+    const IR::Value value{GetThroughCast(inst.Arg(0).Resolve(), IR::Opcode::BitCastU32F32)};
+    if (value.IsImmediate()) {
+        return;
+    }
+    const auto* add = value.InstRecursive();
+    if (add->GetOpcode() != IR::Opcode::FSwizzleAdd || !add->Arg(2).IsImmediate() ||
+        add->Arg(2).U32() != 0xd7) {
+        return;
+    }
+    const IR::Value first{GetThroughCast(add->Arg(0).Resolve(), IR::Opcode::BitCastF32U32)};
+    if (first.IsImmediate()) {
+        return;
+    }
+    const auto* broadcast = first.InstRecursive();
+    const auto is_imm = [broadcast](size_t arg, u32 expected) {
+        const IR::Value v{broadcast->Arg(arg).Resolve()};
+        return v.IsImmediate() && v.U32() == expected;
+    };
+    if (broadcast->GetOpcode() == IR::Opcode::ShuffleIndex) {
+        if (!is_imm(1, 0) || !is_imm(2, 3) || !is_imm(3, 28)) {
+            return;
+        }
+    } else if (broadcast->GetOpcode() != IR::Opcode::QuadBroadcast || !is_imm(1, 0)) {
+        return;
+    }
+    const IR::Value source{add->Arg(1).Resolve()};
+    const IR::Value other{GetThroughCast(broadcast->Arg(0).Resolve(), IR::Opcode::BitCastU32F32)};
+    if (other != source && broadcast->Arg(0).Resolve() !=
+                               GetThroughCast(source, IR::Opcode::BitCastF32U32)) {
+        return;
+    }
+    IR::IREmitter ir{block, IR::Block::InstructionList::s_iterator_to(inst)};
+    const IR::F32 negative{ir.FPNeg(IR::F32{source})};
+    const auto derivative = lane.U32() == 1 ? ir.DPdxCoarse(negative) : ir.DPdyCoarse(negative);
+    inst.ReplaceUsesWith(ir.BitCast<IR::U32>(derivative));
+}
+
 void FoldFSwizzleAdd(IR::Block& block, IR::Inst& inst) {
     const IR::Value swizzle{inst.Arg(2)};
     if (!swizzle.IsImmediate()) {
@@ -663,7 +733,8 @@ void FoldFSwizzleAdd(IR::Block& block, IR::Inst& inst) {
         return;
     }
     IR::Inst* const inst2{value_1.InstRecursive()};
-    if (inst2->GetOpcode() != IR::Opcode::ShuffleButterfly) {
+    const u32 lane_mask{QuadButterflyMask(*inst2)};
+    if (lane_mask == 0) {
         return;
     }
     const IR::Value value_3{GetThroughCast(inst2->Arg(0).Resolve(), IR::Opcode::BitCastU32F32)};
@@ -671,28 +742,19 @@ void FoldFSwizzleAdd(IR::Block& block, IR::Inst& inst) {
         if (!value_2.IsImmediate() || !value_3.IsImmediate()) {
             return;
         }
-        if (Common::BitCast<u32>(value_2.F32()) != value_3.U32()) {
+        if (std::bit_cast<u32>(value_2.F32()) != value_3.U32()) {
             return;
         }
     }
-    const IR::Value index{inst2->Arg(1)};
-    const IR::Value clamp{inst2->Arg(2)};
-    const IR::Value segmentation_mask{inst2->Arg(3)};
-    if (!index.IsImmediate() || !clamp.IsImmediate() || !segmentation_mask.IsImmediate()) {
-        return;
-    }
-    if (clamp.U32() != 3 || segmentation_mask.U32() != 28) {
-        return;
-    }
     if (swizzle_value == 0x99) {
         // DPdxFine
-        if (index.U32() == 1) {
+        if (lane_mask == 1) {
             IR::IREmitter ir{block, IR::Block::InstructionList::s_iterator_to(inst)};
             inst.ReplaceUsesWith(ir.DPdxFine(IR::F32{inst.Arg(1)}));
         }
     } else if (swizzle_value == 0xA5) {
         // DPdyFine
-        if (index.U32() == 2) {
+        if (lane_mask == 2) {
             IR::IREmitter ir{block, IR::Block::InstructionList::s_iterator_to(inst)};
             inst.ReplaceUsesWith(ir.DPdyFine(IR::F32{inst.Arg(1)}));
         }
@@ -706,6 +768,13 @@ bool FindGradient3DDerivatives(std::array<IR::Value, 3>& results, IR::Value coor
     const auto check_through_shuffle = [](IR::Value input, IR::Value& result) {
         const IR::Value value_1{GetThroughCast(input.Resolve(), IR::Opcode::BitCastF32U32)};
         IR::Inst* const inst2{value_1.InstRecursive()};
+        if (inst2->GetOpcode() == IR::Opcode::QuadBroadcast) {
+            if (!inst2->Arg(1).Resolve().IsImmediate()) {
+                return false;
+            }
+            result = GetThroughCast(inst2->Arg(0).Resolve(), IR::Opcode::BitCastU32F32);
+            return true;
+        }
         if (inst2->GetOpcode() != IR::Opcode::ShuffleIndex) {
             return false;
         }
@@ -818,7 +887,7 @@ bool FindGradient3DDerivatives(std::array<IR::Value, 3>& results, IR::Value coor
 void ConvertDerivatives(std::array<IR::Value, 3>& results, IR::IREmitter& ir) {
     for (size_t i = 0; i < 3; i++) {
         if (results[i].Type() == IR::Type::U32) {
-            results[i] = results[i].IsImmediate() ? ir.Imm32(Common::BitCast<f32>(results[i].U32()))
+            results[i] = results[i].IsImmediate() ? ir.Imm32(std::bit_cast<f32>(results[i].U32()))
                                                   : ir.BitCast<IR::F32>(IR::U32(results[i]));
         }
     }
@@ -905,7 +974,7 @@ void FoldConstBuffer(Environment& env, IR::Block& block, IR::Inst& inst) {
 }
 
 void FoldDriverConstBuffer(Environment& env, IR::Block& block, IR::Inst& inst, u32 which_bank,
-                           u32 offset_start = 0, u32 offset_end = std::numeric_limits<u16>::max()) {
+                           u32 offset_start = 0, u32 offset_end = (std::numeric_limits<u16>::max)()) {
     const IR::Value bank{inst.Arg(0)};
     const IR::Value offset{inst.Arg(1)};
     if (!bank.IsImmediate() || !offset.IsImmediate()) {
@@ -924,7 +993,7 @@ void FoldDriverConstBuffer(Environment& env, IR::Block& block, IR::Inst& inst, u
         inst.ReplaceUsesWith(IR::Value{env.ReadCbufValue(bank_value, offset_value)});
     } else {
         inst.ReplaceUsesWith(
-            IR::Value{Common::BitCast<f32>(env.ReadCbufValue(bank_value, offset_value))});
+            IR::Value{std::bit_cast<f32>(env.ReadCbufValue(bank_value, offset_value))});
     }
 }
 
@@ -1077,6 +1146,8 @@ void ConstantPropagation(Environment& env, IR::Block& block, IR::Inst& inst) {
     case IR::Opcode::CompositeExtractF16x4:
         return FoldCompositeExtract(inst, IR::Opcode::CompositeConstructF16x4,
                                     IR::Opcode::CompositeInsertF16x4);
+    case IR::Opcode::QuadBroadcast:
+        return FoldQuadDerivative(block, inst);
     case IR::Opcode::FSwizzleAdd:
         return FoldFSwizzleAdd(block, inst);
     case IR::Opcode::GetCbufF32:

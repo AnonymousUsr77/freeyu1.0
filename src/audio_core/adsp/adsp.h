@@ -1,15 +1,17 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
+#include <optional>
+
 #include "audio_core/adsp/apps/audio_renderer/audio_renderer.h"
 #include "audio_core/adsp/apps/opus/opus_decoder.h"
+#include "audio_core/host.h"
 #include "common/common_types.h"
-
-namespace Core {
-class System;
-} // namespace Core
 
 namespace AudioCore {
 namespace Sink {
@@ -37,7 +39,7 @@ namespace ADSP {
  */
 class ADSP {
 public:
-    explicit ADSP(Core::System& system, Sink::Sink& sink);
+    explicit ADSP(Host& system, Sink::Sink& sink);
     ~ADSP() = default;
 
     AudioRenderer::AudioRenderer& AudioRenderer();
@@ -45,8 +47,8 @@ public:
 
 private:
     /// AudioRenderer app
-    std::unique_ptr<AudioRenderer::AudioRenderer> audio_renderer{};
-    std::unique_ptr<OpusDecoder::OpusDecoder> opus_decoder{};
+    std::optional<AudioRenderer::AudioRenderer> audio_renderer{};
+    std::optional<OpusDecoder::OpusDecoder> opus_decoder{};
 };
 
 } // namespace ADSP

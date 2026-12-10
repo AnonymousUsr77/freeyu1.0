@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: 2022 yuzu Emulator Project
 // SPDX-FileCopyrightText: 2022 Skyline Team and Contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -6,10 +9,10 @@
 
 #include <deque>
 #include <memory>
-#include <unordered_map>
+#include "common/container/unordered_map.h"
 
-#include "core/device_memory_manager.h"
-#include "core/hle/service/nvdrv/nvdata.h"
+#include "video_core/host1x/device_memory_manager.h"
+#include "common/nvnflinger/nvdata.h"
 
 namespace Kernel {
 class KProcess;
@@ -68,10 +71,7 @@ public:
     const SyncpointManager& GetSyncpointManager() const;
 
     struct Host1xDeviceFileData {
-        std::unordered_map<DeviceFD, u32> fd_to_id{};
         std::deque<u32> syncpts_accumulated{};
-        u32 nvdec_next_id{};
-        u32 vic_next_id{};
     };
 
     Host1xDeviceFileData& Host1xDeviceFile();

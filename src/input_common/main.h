@@ -1,12 +1,19 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
+#include <chrono>
 #include <memory>
+#include <optional>
 #include <string>
-#include <unordered_map>
+#include <utility>
 #include <vector>
+#include "common/common_types.h"
+#include "common/container/unordered_map.h"
 
 namespace Common {
 class ParamPackage;
@@ -53,9 +60,9 @@ enum class InputType { None, Button, Stick, Motion, Touch };
  * Given a ParamPackage for a Device returned from `GetInputDevices`, attempt to get the default
  * mapping for the device.
  */
-using AnalogMapping = std::unordered_map<Settings::NativeAnalog::Values, Common::ParamPackage>;
-using ButtonMapping = std::unordered_map<Settings::NativeButton::Values, Common::ParamPackage>;
-using MotionMapping = std::unordered_map<Settings::NativeMotion::Values, Common::ParamPackage>;
+using AnalogMapping = ::Common::unordered_map<Settings::NativeAnalog::Values, Common::ParamPackage>;
+using ButtonMapping = ::Common::unordered_map<Settings::NativeButton::Values, Common::ParamPackage>;
+using MotionMapping = ::Common::unordered_map<Settings::NativeMotion::Values, Common::ParamPackage>;
 
 class InputSubsystem {
 public:
@@ -148,6 +155,13 @@ public:
 
     /// Returns true if axis of a stick aren't mapped in the correct direction
     [[nodiscard]] bool IsStickInverted(const Common::ParamPackage& device) const;
+
+    /// The SDL guid and port that bindings use for an SDL joystick instance, if SDL has it open.
+    [[nodiscard]] std::optional<std::pair<std::string, int>> GetSDLBinding(u32 sdl_instance) const;
+
+    /// When an SDL joystick last had a deliberate input (a stick or trigger past half travel)
+    [[nodiscard]] std::optional<std::chrono::steady_clock::time_point> GetSDLLastActivity(
+        u32 sdl_instance) const;
 
     /// Reloads the input devices.
     void ReloadInputDevices();

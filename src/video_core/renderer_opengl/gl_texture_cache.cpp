@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -57,15 +60,15 @@ struct CopyRegion {
     GLsizei depth;
 };
 
-constexpr std::array ACCELERATED_FORMATS{
-    GL_RGBA32F,   GL_RGBA16F,   GL_RG32F,    GL_RG16F,        GL_R11F_G11F_B10F, GL_R32F,
-    GL_R16F,      GL_RGBA32UI,  GL_RGBA16UI, GL_RGB10_A2UI,   GL_RGBA8UI,        GL_RG32UI,
-    GL_RG16UI,    GL_RG8UI,     GL_R32UI,    GL_R16UI,        GL_R8UI,           GL_RGBA32I,
-    GL_RGBA16I,   GL_RGBA8I,    GL_RG32I,    GL_RG16I,        GL_RG8I,           GL_R32I,
-    GL_R16I,      GL_R8I,       GL_RGBA16,   GL_RGB10_A2,     GL_RGBA8,          GL_RG16,
-    GL_RG8,       GL_R16,       GL_R8,       GL_RGBA16_SNORM, GL_RGBA8_SNORM,    GL_RG16_SNORM,
-    GL_RG8_SNORM, GL_R16_SNORM, GL_R8_SNORM,
-};
+// constexpr std::array ACCELERATED_FORMATS{
+//     GL_RGBA32F,   GL_RGBA16F,   GL_RG32F,    GL_RG16F,        GL_R11F_G11F_B10F, GL_R32F,
+//     GL_R16F,      GL_RGBA32UI,  GL_RGBA16UI, GL_RGB10_A2UI,   GL_RGBA8UI,        GL_RG32UI,
+//     GL_RG16UI,    GL_RG8UI,     GL_R32UI,    GL_R16UI,        GL_R8UI,           GL_RGBA32I,
+//     GL_RGBA16I,   GL_RGBA8I,    GL_RG32I,    GL_RG16I,        GL_RG8I,           GL_R32I,
+//     GL_R16I,      GL_R8I,       GL_RGBA16,   GL_RGB10_A2,     GL_RGBA8,          GL_RG16,
+//     GL_RG8,       GL_R16,       GL_R8,       GL_RGBA16_SNORM, GL_RGBA8_SNORM,    GL_RG16_SNORM,
+//     GL_RG8_SNORM, GL_R16_SNORM, GL_R8_SNORM,
+// };
 
 GLenum ImageTarget(const VideoCommon::ImageInfo& info) {
     switch (info.type) {
@@ -238,29 +241,29 @@ void ApplySwizzle(GLuint handle, PixelFormat format, std::array<SwizzleSource, 4
     }
     // Disable other accelerated uploads for now as they don't implement swizzled uploads
     return false;
-    switch (info.type) {
-    case ImageType::e2D:
-    case ImageType::e3D:
-    case ImageType::Linear:
-        break;
-    default:
-        return false;
-    }
-    const GLenum internal_format = MaxwellToGL::GetFormatTuple(info.format).internal_format;
-    const auto& format_info = runtime.FormatInfo(info.type, internal_format);
-    if (format_info.is_compressed) {
-        return false;
-    }
-    if (std::ranges::find(ACCELERATED_FORMATS, static_cast<int>(internal_format)) ==
-        ACCELERATED_FORMATS.end()) {
-        return false;
-    }
-    if (format_info.compatibility_by_size) {
-        return true;
-    }
-    const GLenum store_format = StoreFormat(BytesPerBlock(info.format));
-    const GLenum store_class = runtime.FormatInfo(info.type, store_format).compatibility_class;
-    return format_info.compatibility_class == store_class;
+    // switch (info.type) {
+    // case ImageType::e2D:
+    // case ImageType::e3D:
+    // case ImageType::Linear:
+    //     break;
+    // default:
+    //     return false;
+    // }
+    // const GLenum internal_format = MaxwellToGL::GetFormatTuple(info.format).internal_format;
+    // const auto& format_info = runtime.FormatInfo(info.type, internal_format);
+    // if (format_info.is_compressed) {
+    //     return false;
+    // }
+    // if (std::ranges::find(ACCELERATED_FORMATS, static_cast<int>(internal_format)) ==
+    //     ACCELERATED_FORMATS.end()) {
+    //     return false;
+    // }
+    // if (format_info.compatibility_by_size) {
+    //     return true;
+    // }
+    // const GLenum store_format = StoreFormat(BytesPerBlock(info.format));
+    // const GLenum store_class = runtime.FormatInfo(info.type, store_format).compatibility_class;
+    // return format_info.compatibility_class == store_class;
 }
 
 [[nodiscard]] bool CanBeDecodedAsync(const TextureCacheRuntime& runtime,
@@ -399,7 +402,7 @@ OGLTexture MakeImage(const VideoCommon::ImageInfo& info, GLenum gl_internal_form
         ASSERT(false);
         break;
     default:
-        ASSERT_MSG(false, "Invalid target=0x{:x}", target);
+        ASSERT_MSG(false, "Invalid target={:#x}", target);
         break;
     }
     return texture;
@@ -448,10 +451,8 @@ OGLTexture MakeImage(const VideoCommon::ImageInfo& info, GLenum gl_internal_form
     switch (Settings::values.astc_recompression.GetValue()) {
     case Settings::AstcRecompression::Bc1:
         return is_srgb ? GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT : GL_COMPRESSED_RGBA_S3TC_DXT1_EXT;
-        break;
     case Settings::AstcRecompression::Bc3:
         return is_srgb ? GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT : GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
-        break;
     default:
         return is_srgb ? GL_SRGB8_ALPHA8 : GL_RGBA8;
     }
@@ -518,7 +519,7 @@ TextureCacheRuntime::TextureCacheRuntime(const Device& device_, ProgramManager& 
     }
     const auto set_view = [this](Shader::TextureType type, GLuint handle) {
         if (device.HasDebuggingToolAttached()) {
-            const std::string name = fmt::format("NullImage {}", type);
+            const std::string name = std::format("NullImage {}", type);
             glObjectLabel(GL_TEXTURE, handle, static_cast<GLsizei>(name.size()), name.data());
         }
         null_image_views[static_cast<size_t>(type)] = handle;
@@ -553,7 +554,7 @@ void TextureCacheRuntime::Finish() {
     glFinish();
 }
 
-StagingBufferMap TextureCacheRuntime::UploadStagingBuffer(size_t size) {
+StagingBufferMap TextureCacheRuntime::UploadStagingBuffer(size_t size, bool deferred) {
     return staging_buffer_pool.RequestUploadBuffer(size);
 }
 
@@ -648,7 +649,8 @@ void TextureCacheRuntime::BlitFramebuffer(Framebuffer* dst, Framebuffer* src,
 }
 
 void TextureCacheRuntime::AccelerateImageUpload(Image& image, const StagingBufferMap& map,
-                                                std::span<const SwizzleParameters> swizzles) {
+                                                std::span<const SwizzleParameters> swizzles,
+                                                u32 z_start, u32 z_count) {
     switch (image.info.type) {
     case ImageType::e2D:
         if (IsPixelFormatASTC(image.info.format)) {
@@ -717,7 +719,7 @@ Image::Image(TextureCacheRuntime& runtime_, const VideoCommon::ImageInfo& info_,
         gl_type = tuple.type;
     }
     const int max_host_mip_levels = std::bit_width(info.size.width);
-    gl_num_levels = std::min(info.resources.levels, max_host_mip_levels);
+    gl_num_levels = (std::min)(info.resources.levels, max_host_mip_levels);
     texture = MakeImage(info, gl_internal_format, gl_num_levels);
     current_texture = texture.handle;
     if (runtime->device.HasDebuggingToolAttached()) {
@@ -742,8 +744,8 @@ void Image::UploadMemory(GLuint buffer_handle, size_t buffer_offset,
 
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-    u32 current_row_length = std::numeric_limits<u32>::max();
-    u32 current_image_height = std::numeric_limits<u32>::max();
+    u32 current_row_length = (std::numeric_limits<u32>::max)();
+    u32 current_image_height = (std::numeric_limits<u32>::max)();
 
     for (const VideoCommon::BufferImageCopy& copy : copies) {
         if (copy.image_subresource.base_level >= gl_num_levels) {
@@ -788,8 +790,8 @@ void Image::DownloadMemory(std::span<GLuint> buffer_handles, std::span<size_t> b
         glBindBuffer(GL_PIXEL_PACK_BUFFER, buffer_handle);
         glPixelStorei(GL_PACK_ALIGNMENT, 1);
 
-        u32 current_row_length = std::numeric_limits<u32>::max();
-        u32 current_image_height = std::numeric_limits<u32>::max();
+        u32 current_row_length = (std::numeric_limits<u32>::max)();
+        u32 current_image_height = (std::numeric_limits<u32>::max)();
 
         for (const VideoCommon::BufferImageCopy& copy : copies) {
             if (copy.image_subresource.base_level >= gl_num_levels) {
@@ -1033,10 +1035,10 @@ void Image::Scale(bool up_scale) {
     const GLuint draw_fbo = runtime->rescale_draw_fbos[fbo_index].handle;
     for (s32 layer = 0; layer < info.resources.layers; ++layer) {
         for (s32 level = 0; level < info.resources.levels; ++level) {
-            const u32 src_level_width = std::max(1u, src_width >> level);
-            const u32 src_level_height = std::max(1u, src_height >> level);
-            const u32 dst_level_width = std::max(1u, dst_width >> level);
-            const u32 dst_level_height = std::max(1u, dst_height >> level);
+            const u32 src_level_width = (std::max)(1u, src_width >> level);
+            const u32 src_level_height = (std::max)(1u, src_height >> level);
+            const u32 dst_level_width = (std::max)(1u, dst_width >> level);
+            const u32 dst_level_height = (std::max)(1u, dst_height >> level);
 
             glNamedFramebufferTextureLayer(read_fbo, attachment, src_handle, level, layer);
             glNamedFramebufferTextureLayer(draw_fbo, attachment, dst_handle, level, layer);
@@ -1210,19 +1212,16 @@ ImageView::ImageView(TextureCacheRuntime& runtime, const VideoCommon::NullImageV
 ImageView::~ImageView() = default;
 
 GLuint ImageView::StorageView(Shader::TextureType texture_type, Shader::ImageFormat image_format) {
-    if (image_format == Shader::ImageFormat::Typeless) {
+    if (image_format == Shader::ImageFormat::Typeless)
         return Handle(texture_type);
-    }
-    const bool is_signed{image_format == Shader::ImageFormat::R8_SINT ||
-                         image_format == Shader::ImageFormat::R16_SINT};
-    if (!storage_views) {
-        storage_views = std::make_unique<StorageViews>();
-    }
+    const bool is_signed = image_format == Shader::ImageFormat::R8_SINT
+        || image_format == Shader::ImageFormat::R16_SINT;
+    if (!storage_views)
+        storage_views = {OpenGL::ImageView::StorageViews{}};
     auto& type_views{is_signed ? storage_views->signeds : storage_views->unsigneds};
-    GLuint& view{type_views[static_cast<size_t>(texture_type)]};
-    if (view == 0) {
+    GLuint& view{type_views[size_t(texture_type)]};
+    if (view == 0)
         view = MakeView(texture_type, ShaderFormat(image_format));
-    }
     return view;
 }
 

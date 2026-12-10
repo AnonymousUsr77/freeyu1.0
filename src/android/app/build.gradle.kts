@@ -1,10 +1,14 @@
-// SPDX-FileCopyrightText: 2023 yuzu Emulator Project
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import android.annotation.SuppressLint
+// SPDX-FileCopyrightText: Copyright yuzu/Citra Emulator Project
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// import android.annotation.SuppressLint
 import kotlin.collections.setOf
 import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+import org.gradle.api.tasks.Copy
 
 plugins {
     id("com.android.application")
@@ -14,6 +18,7 @@ plugins {
     id("androidx.navigation.safeargs.kotlin")
     id("org.jlleitschuh.gradle.ktlint") version "11.4.0"
     id("com.github.triplet.play") version "3.8.6"
+    id("idea")
 }
 
 /**
@@ -23,12 +28,17 @@ plugins {
  */
 val autoVersion = (((System.currentTimeMillis() / 1000) - 1451606400) / 10).toInt()
 
+val edenDir = project(":freeyu").projectDir
+
 @Suppress("UnstableApiUsage")
 android {
-    namespace = "org.freeyu.freeyu_emu"
+    namespace = "org.yuzu.yuzu_emu"
 
-    compileSdkVersion = "android-34"
-    ndkVersion = "26.1.10909125"
+    compileSdkVersion = "android-36"
+    ndkVersion = "30.0.16248370"
+
+    val isNightly =
+        providers.gradleProperty("nightly").orNull?.toBooleanStrictOrNull() ?: false
 
     buildFeatures {
         viewBinding = true
@@ -53,25 +63,43 @@ android {
     }
 
     defaultConfig {
-        // TODO If this is ever modified, change application_id in strings.xml
         applicationId = "org.freeyu.freeyu_emu"
-        minSdk = 30
-        targetSdk = 34
+        minSdk = 24
+        targetSdk = 36
         versionName = getGitVersion()
+        versionCode = autoVersion
 
-        versionCode = if (System.getenv("AUTO_VERSIONED") == "true") {
-            autoVersion
-        } else {
-            1
+        externalNativeBuild {
+            cmake {
+                val extraCMakeArgs =
+                    (project.findProperty("YUZU_ANDROID_ARGS") as String?)?.split("\\s+".toRegex())
+                        ?: emptyList()
+
+                arguments.addAll(
+                    listOf(
+                        "-DENABLE_QT=0", // Don't use QT
+                        "-DENABLE_WEB_SERVICE=1", // Enable web service
+                        "-DANDROID_ARM_NEON=true", // cryptopp requires Neon to work
+                        "-DCPMUTIL_FORCE_BUNDLED=ON",
+                        "-DYUZU_USE_BUNDLED_FFMPEG=ON",
+                        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+                        "-DBUILD_TESTING=OFF",
+                        "-DYUZU_TESTS=OFF",
+                        "-DDYNARMIC_TESTS=OFF",
+                        *extraCMakeArgs.toTypedArray()
+                    )
+                )
+
+                if (isNightly) {
+                    arguments.addAll(listOf(
+                        "-DENABLE_UPDATE_CHECKER=ON",
+                        "-DNIGHTLY_BUILD=ON",
+                    ))
+                }
+
+                abiFilters("arm64-v8a")
+            }
         }
-
-        ndk {
-            @SuppressLint("ChromeOsAbiSupport")
-            abiFilters += listOf("arm64-v8a")
-        }
-
-        buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
-        buildConfigField("String", "BRANCH", "\"${getBranch()}\"")
     }
 
     val keystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
@@ -92,9 +120,11 @@ android {
         }
     }
 
+    // The app name is constructed with the appNameSuffix and appNameBase manifest placeholders
+    // suffix is used for build type--remember to include a space beforehand
+
     // Define build types, which are orthogonal to product flavors.
     buildTypes {
-
         // Signed by release key, allowing for upload to Play Store.
         release {
             signingConfig = if (keystoreFile != null) {
@@ -103,11 +133,17 @@ android {
                 signingConfigs.getByName("default")
             }
 
-            resValue("string", "app_name_suffixed", "freeyu")
+            if (isNightly) {
+                applicationIdSuffix = ".nightly"
+                manifestPlaceholders += mapOf("appNameSuffix" to " Nightly")
+            } else {
+                manifestPlaceholders += mapOf("appNameSuffix" to "")
+            }
+
             isMinifyEnabled = true
             isDebuggable = false
             proguardFiles(
-                getDefaultProguardFile("proguard-android.txt"),
+                getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
@@ -115,15 +151,15 @@ android {
         // builds a release build that doesn't need signing
         // Attaches 'debug' suffix to version and package name, allowing installation alongside the release build.
         register("relWithDebInfo") {
+            manifestPlaceholders += mapOf("appNameSuffix" to " Debug Release")
             isDefault = true
-            resValue("string", "app_name_suffixed", "freeyu Debug Release")
             signingConfig = signingConfigs.getByName("default")
-            isMinifyEnabled = true
             isDebuggable = true
             proguardFiles(
-                getDefaultProguardFile("proguard-android.txt"),
+                getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+
             versionNameSuffix = "-relWithDebInfo"
             applicationIdSuffix = ".relWithDebInfo"
             isJniDebuggable = true
@@ -132,8 +168,8 @@ android {
         // Signed by debug key disallowing distribution on Play Store.
         // Attaches 'debug' suffix to version and package name, allowing installation alongside the release build.
         debug {
+            manifestPlaceholders += mapOf("appNameSuffix" to " Debug")
             signingConfig = signingConfigs.getByName("default")
-            resValue("string", "app_name_suffixed", "freeyu Debug")
             isDebuggable = true
             isJniDebuggable = true
             versionNameSuffix = "-debug"
@@ -141,57 +177,106 @@ android {
         }
     }
 
+    // appNameBase is used for the primary identifier
+    // this should be "freeyu <flavorName>"
     flavorDimensions.add("version")
     productFlavors {
         create("mainline") {
-            isDefault = true
+            manifestPlaceholders += mapOf("appNameBase" to "freeyu")
             dimension = "version"
-            buildConfigField("Boolean", "PREMIUM", "false")
+            isDefault = true
+            minSdk = 33
+
+            resValue("string", "app_name_suffixed", "freeyu")
+
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
         }
 
-        create("ea") {
+        create("legacy") {
+            manifestPlaceholders += mapOf("appNameBase" to "freeyu Legacy")
             dimension = "version"
-            buildConfigField("Boolean", "PREMIUM", "true")
-            applicationIdSuffix = ".ea"
+            minSdk = 29
+            resValue("string", "app_name_suffixed", "freeyu Legacy")
+            applicationId = "org.freeyu.freeyu_emu.legacy"
+
+            externalNativeBuild {
+                cmake {
+                    arguments.add("-DYUZU_LEGACY=ON")
+                }
+            }
+
+            sourceSets {
+                getByName("legacy") {
+                    res.srcDirs("src/main/legacy")
+                }
+            }
+
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
+        }
+
+        create("chromeOS") {
+            manifestPlaceholders += mapOf("appNameBase" to "freeyu ChromeOS")
+            dimension = "version"
+            resValue("string", "app_name_suffixed", "freeyu ChromeOS")
+
+            ndk {
+                abiFilters += listOf("x86_64")
+            }
+
+            externalNativeBuild {
+                cmake {
+                    abiFilters("x86_64")
+                }
+            }
         }
     }
 
     externalNativeBuild {
         cmake {
-            version = "3.22.1"
-            path = file("../../../CMakeLists.txt")
+            version = "3.31.6"
+            path = file("${edenDir}/CMakeLists.txt")
         }
     }
 
-    defaultConfig {
-        externalNativeBuild {
-            cmake {
-                arguments(
-                    "-DENABLE_QT=0", // Don't use QT
-                    "-DENABLE_SDL2=0", // Don't use SDL
-                    "-DENABLE_WEB_SERVICE=0", // Don't use telemetry
-                    "-DBUNDLE_SPEEX=ON",
-                    "-DANDROID_ARM_NEON=true", // cryptopp requires Neon to work
-                    "-DFREEYU_USE_BUNDLED_VCPKG=ON",
-                    "-DFREEYU_USE_BUNDLED_FFMPEG=ON",
-                    "-DFREEYU_ENABLE_LTO=ON",
-                    "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
-                )
+    productFlavors.all {
+        val currentName = manifestPlaceholders["appNameBase"] as? String ?: "freeyu"
+        val suffix = if (isNightly) " Nightly" else ""
 
-                abiFilters("arm64-v8a", "x86_64")
-            }
+        // apply nightly suffix I/A
+        resValue("string", "app_name_suffixed", "$currentName$suffix")
+        resValue("string", "app_name", "freeyu$suffix")
+    }
+
+    sourceSets {
+        named("main") {
+            java.srcDir("${edenDir}/externals/generated/sdl/java")
+            kotlin.srcDir("${edenDir}/externals/generated/sdl/java")
         }
     }
 }
 
-tasks.create<Delete>("ktlintReset") {
-    delete(File(buildDir.path + File.separator + "intermediates/ktLint"))
+idea {
+    module {
+        // Inclusion to exclude build/ dir from non-Android
+        excludeDirs.add(file("${edenDir}/build"))
+
+        // also exclude CPM cache from automatic indexing
+        excludeDirs.add(file("${edenDir}/.cache"))
+    }
 }
+
+tasks.register<Delete>("ktlintReset", fun Delete.() {
+    delete(File(layout.buildDirectory.toString() + File.separator + "intermediates/ktLint"))
+})
 
 val showFormatHelp = {
     logger.lifecycle(
         "If this check fails, please try running \"gradlew ktlintFormat\" for automatic " +
-            "codestyle fixes"
+                "codestyle fixes"
     )
 }
 tasks.getByPath("ktlintKotlinScriptCheck").doFirst { showFormatHelp.invoke() }
@@ -224,24 +309,29 @@ play {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.12.0")
-    implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("androidx.recyclerview:recyclerview:1.3.1")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    implementation("androidx.fragment:fragment-ktx:1.6.1")
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.constraintlayout:constraintlayout:2.2.1")
+    implementation("androidx.fragment:fragment-ktx:1.8.6")
     implementation("androidx.documentfile:documentfile:1.0.1")
-    implementation("com.google.android.material:material:1.9.0")
+    implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.coil-kt:coil:2.2.2")
     implementation("androidx.core:core-splashscreen:1.0.1")
-    implementation("androidx.window:window:1.2.0-beta03")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2")
+    implementation("androidx.window:window:1.3.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
-    implementation("androidx.navigation:navigation-fragment-ktx:2.7.4")
-    implementation("androidx.navigation:navigation-ui-ktx:2.7.4")
+    implementation("org.commonmark:commonmark:0.22.0")
+    implementation("androidx.navigation:navigation-fragment-ktx:2.8.9")
+    implementation("androidx.navigation:navigation-ui-ktx:2.8.9")
     implementation("info.debatty:java-string-similarity:2.0.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+    implementation("androidx.compose.ui:ui-graphics-android:1.7.8")
+    implementation("androidx.compose.ui:ui-text-android:1.7.8")
+    implementation("net.swiftzer.semver:semver:2.0.0")
 }
 
 fun runGitCommand(command: List<String>): String {
@@ -250,7 +340,9 @@ fun runGitCommand(command: List<String>): String {
             .directory(project.rootDir)
             .redirectOutput(ProcessBuilder.Redirect.PIPE)
             .redirectError(ProcessBuilder.Redirect.PIPE)
-            .start().inputStream.bufferedReader().use { it.readText() }
+            .start()
+            .inputStream.bufferedReader()
+            .use { it.readText() }
             .trim()
     } catch (e: Exception) {
         logger.error("Cannot find git")
@@ -275,8 +367,34 @@ fun getGitVersion(): String {
     return versionName.ifEmpty { "0.0" }
 }
 
-fun getGitHash(): String =
-    runGitCommand(listOf("git", "rev-parse", "--short", "HEAD")).ifEmpty { "dummy-hash" }
+afterEvaluate {
+    val artifactsDir = layout.projectDirectory.dir("${edenDir}/artifacts")
+    val outputsDir = layout.buildDirectory.dir("outputs").get()
 
-fun getBranch(): String =
-    runGitCommand(listOf("git", "rev-parse", "--abbrev-ref", "HEAD")).ifEmpty { "dummy-hash" }
+    android.applicationVariants.forEach { variant ->
+        val variantName = variant.name
+        val variantTask = variantName.replaceFirstChar { it.uppercaseChar() }
+
+        val flavor = variant.flavorName
+        val type = variant.buildType.name
+
+        val baseName = "app-$flavor-$type"
+
+        val apkFile = outputsDir.file("apk/$flavor/$type/$baseName.apk")
+        val aabFile = outputsDir.file("bundle/$variantName/$baseName.aab")
+
+        val taskName = "copy${variantTask}Outputs"
+
+        tasks.register<Copy>(taskName) {
+            group = "publishing"
+            description = "Copy APK and AAB for $variantName to $artifactsDir"
+
+            from(apkFile)
+            from(aabFile)
+            into(artifactsDir)
+
+            dependsOn("assemble${variantTask}")
+            dependsOn("bundle${variantTask}")
+        }
+    }
+}

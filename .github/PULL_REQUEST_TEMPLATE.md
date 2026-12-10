@@ -1,0 +1,2 @@
+- [ ] I have read and followed the [Contribution Guidelines](../CONTRIBUTING.md).
+- [ ] I have read and followed the [Coding Guidelines](../docs/policies/Coding.md) to the best of my ability.

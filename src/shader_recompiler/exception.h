@@ -1,13 +1,17 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <exception>
+#include <format>
 #include <string>
 #include <utility>
 
-#include "common/logging/formatter.h"
+#include "common/logging.h"
 
 namespace Shader {
 
@@ -35,21 +39,21 @@ class LogicError : public Exception {
 public:
     template <typename... Args>
     explicit LogicError(const char* message, Args&&... args)
-        : Exception{fmt::format(fmt::runtime(message), std::forward<Args>(args)...)} {}
+        : Exception{std::vformat(message, std::make_format_args(args...))} {}
 };
 
 class RuntimeError : public Exception {
 public:
     template <typename... Args>
     explicit RuntimeError(const char* message, Args&&... args)
-        : Exception{fmt::format(fmt::runtime(message), std::forward<Args>(args)...)} {}
+        : Exception{std::vformat(message, std::make_format_args(args...))} {}
 };
 
 class NotImplementedException : public Exception {
 public:
     template <typename... Args>
     explicit NotImplementedException(const char* message, Args&&... args)
-        : Exception{fmt::format(fmt::runtime(message), std::forward<Args>(args)...)} {
+        : Exception{std::vformat(message, std::make_format_args(args...))} {
         Append(" is not implemented");
     }
 };
@@ -58,7 +62,7 @@ class InvalidArgument : public Exception {
 public:
     template <typename... Args>
     explicit InvalidArgument(const char* message, Args&&... args)
-        : Exception{fmt::format(fmt::runtime(message), std::forward<Args>(args)...)} {}
+        : Exception{std::vformat(message, std::make_format_args(args...))} {}
 };
 
 } // namespace Shader

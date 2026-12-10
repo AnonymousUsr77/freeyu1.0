@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -38,9 +41,9 @@ union F2I {
     BitField<39, 2, Rounding> rounding;
     BitField<41, 1, u64> half;
     BitField<44, 1, u64> ftz;
-    BitField<45, 1, u64> abs;
+    BitField<45, 1, u64> neg;
     BitField<47, 1, u64> cc;
-    BitField<49, 1, u64> neg;
+    BitField<49, 1, u64> abs;
 };
 
 size_t BitSize(DestFormat dest_format) {
@@ -60,28 +63,28 @@ std::pair<f64, f64> ClampBounds(DestFormat format, bool is_signed) {
     if (is_signed) {
         switch (format) {
         case DestFormat::I16:
-            return {static_cast<f64>(std::numeric_limits<s16>::max()),
-                    static_cast<f64>(std::numeric_limits<s16>::min())};
+            return {static_cast<f64>((std::numeric_limits<s16>::max)()),
+                    static_cast<f64>((std::numeric_limits<s16>::min)())};
         case DestFormat::I32:
-            return {static_cast<f64>(std::numeric_limits<s32>::max()),
-                    static_cast<f64>(std::numeric_limits<s32>::min())};
+            return {static_cast<f64>((std::numeric_limits<s32>::max)()),
+                    static_cast<f64>((std::numeric_limits<s32>::min)())};
         case DestFormat::I64:
-            return {static_cast<f64>(std::numeric_limits<s64>::max()),
-                    static_cast<f64>(std::numeric_limits<s64>::min())};
+            return {static_cast<f64>((std::numeric_limits<s64>::max)()),
+                    static_cast<f64>((std::numeric_limits<s64>::min)())};
         default:
             break;
         }
     } else {
         switch (format) {
         case DestFormat::I16:
-            return {static_cast<f64>(std::numeric_limits<u16>::max()),
-                    static_cast<f64>(std::numeric_limits<u16>::min())};
+            return {static_cast<f64>((std::numeric_limits<u16>::max)()),
+                    static_cast<f64>((std::numeric_limits<u16>::min)())};
         case DestFormat::I32:
-            return {static_cast<f64>(std::numeric_limits<u32>::max()),
-                    static_cast<f64>(std::numeric_limits<u32>::min())};
+            return {static_cast<f64>((std::numeric_limits<u32>::max)()),
+                    static_cast<f64>((std::numeric_limits<u32>::min)())};
         case DestFormat::I64:
-            return {static_cast<f64>(std::numeric_limits<u64>::max()),
-                    static_cast<f64>(std::numeric_limits<u64>::min())};
+            return {static_cast<f64>((std::numeric_limits<u64>::max)()),
+                    static_cast<f64>((std::numeric_limits<u64>::min)())};
         default:
             break;
         }

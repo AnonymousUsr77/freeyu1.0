@@ -1,15 +1,16 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
-#include <array>
-#include <functional>
 #include <string>
 #include <vector>
 #include "common/common_types.h"
 #include "common/socket_types.h"
-#include "web_service/web_result.h"
+#include "common/web_result.h"
 
 namespace AnnounceMultiplayerRoom {
 
@@ -20,10 +21,7 @@ struct GameInfo {
 };
 
 struct Member {
-    std::string username;
     std::string nickname;
-    std::string display_name;
-    std::string avatar_url;
     Network::IPv4Address fake_ip;
     GameInfo game;
 };
@@ -31,11 +29,10 @@ struct Member {
 struct RoomInformation {
     std::string name;          ///< Name of the server
     std::string description;   ///< Server description
-    u32 member_slots;          ///< Maximum number of members in this room
-    u16 port;                  ///< The port of this room
+    u32 member_slots{};        ///< Maximum number of members in this room
+    u16 port{};                ///< The port of this room
     GameInfo preferred_game;   ///< Game to advertise that you want to play
     std::string host_username; ///< Forum username of the host
-    bool enable_freeyu_mods;     ///< Allow freeyu Moderators to moderate on this room
 };
 
 struct Room {
@@ -44,8 +41,8 @@ struct Room {
     std::string id;
     std::string verify_uid; ///< UID used for verification
     std::string ip;
-    u32 net_version;
-    bool has_password;
+    u32 netVersion{};
+    bool hasPassword = false;
 
     std::vector<Member> members;
 };

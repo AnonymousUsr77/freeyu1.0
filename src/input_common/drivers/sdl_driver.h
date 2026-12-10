@@ -1,32 +1,36 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: 2018 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <mutex>
+#include <optional>
+#include <string>
 #include <thread>
 #include <unordered_map>
+#include "common/container/unordered_map.h"
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 #include "common/common_types.h"
 #include "common/threadsafe_queue.h"
 #include "input_common/input_engine.h"
 
 union SDL_Event;
-using SDL_GameController = struct _SDL_GameController;
-using SDL_Joystick = struct _SDL_Joystick;
-using SDL_JoystickID = s32;
 
 namespace InputCommon {
 
 class SDLJoystick;
 
 using ButtonBindings =
-    std::array<std::pair<Settings::NativeButton::Values, SDL_GameControllerButton>, 20>;
+    std::array<std::pair<Settings::NativeButton::Values, SDL_GamepadButton>, 20>;
 using ZButtonBindings =
-    std::array<std::pair<Settings::NativeButton::Values, SDL_GameControllerAxis>, 2>;
+    std::array<std::pair<Settings::NativeButton::Values, SDL_GamepadAxis>, 2>;
 
 class SDLDriver : public InputEngine {
 public:
@@ -43,6 +47,16 @@ public:
 
     /// Get the nth joystick with the corresponding GUID
     std::shared_ptr<SDLJoystick> GetSDLJoystickBySDLID(SDL_JoystickID sdl_id);
+    std::shared_ptr<SDLJoystick> GetSDLJoystickByGamepadID(SDL_JoystickID sdl_id);
+
+    /// The guid and port that bindings use to address this SDL instance, if the driver has it
+    /// open. Must not be called while holding SDL_LockJoysticks (the driver locks its map).
+    std::optional<std::pair<std::string, int>> GetBindingForSDLID(SDL_JoystickID sdl_id);
+
+    /// When this SDL instance last had a deliberate input: a button or d-pad press, or a
+    /// stick or trigger past half travel (not drift, not motion)
+    std::optional<std::chrono::steady_clock::time_point> GetLastActivity(
+        SDL_JoystickID sdl_id) const;
 
     /**
      * Check how many identical joysticks (by guid) were connected before the one with sdl_id and so
@@ -69,7 +83,7 @@ public:
     bool IsVibrationEnabled(const PadIdentifier& identifier) override;
 
 private:
-    void InitJoystick(int joystick_index);
+    void InitJoystick(SDL_JoystickID joystick_id);
     void CloseJoystick(SDL_Joystick* sdl_joystick);
 
     /// Needs to be called before SDL_QuitSubSystem.
@@ -89,7 +103,7 @@ private:
     Common::ParamPackage BuildMotionParam(int port, const Common::UUID& guid) const;
 
     Common::ParamPackage BuildParamPackageForBinding(
-        int port, const Common::UUID& guid, const SDL_GameControllerButtonBind& binding) const;
+        int port, const Common::UUID& guid, const SDL_GamepadBinding& binding) const;
 
     Common::ParamPackage BuildParamPackageForAnalog(PadIdentifier identifier, int axis_x,
                                                     int axis_y, float offset_x,
@@ -112,16 +126,15 @@ private:
     /// Returns true if the button is on the left joycon
     bool IsButtonOnLeftSide(Settings::NativeButton::Values button) const;
 
-    /// Queue of vibration request to controllers
-    Common::SPSCQueue<VibrationRequest> vibration_queue;
-
     /// Map of GUID of a list of corresponding virtual Joysticks
-    std::unordered_map<Common::UUID, std::vector<std::shared_ptr<SDLJoystick>>> joystick_map;
+    ::Common::unordered_map<Common::UUID, std::vector<std::shared_ptr<SDLJoystick>>> joystick_map;
     std::mutex joystick_map_mutex;
 
-    bool start_thread = false;
-    std::atomic<bool> initialized = false;
+    void MarkActivity(SDL_JoystickID sdl_id);
+    std::unordered_map<SDL_JoystickID, std::chrono::steady_clock::time_point> last_activity;
+    mutable std::mutex activity_mutex;
 
-    std::thread vibration_thread;
+    std::atomic<bool> initialized = false;
+    bool start_thread;
 };
 } // namespace InputCommon

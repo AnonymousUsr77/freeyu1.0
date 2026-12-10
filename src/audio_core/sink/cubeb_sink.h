@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -8,11 +11,8 @@
 
 #include <cubeb/cubeb.h>
 
+#include "audio_core/host.h"
 #include "audio_core/sink/sink.h"
-
-namespace Core {
-class System;
-}
 
 namespace AudioCore::Sink {
 class SinkStream;
@@ -37,7 +37,7 @@ public:
      *
      * @return A pointer to the created SinkStream
      */
-    SinkStream* AcquireSinkStream(Core::System& system, u32 system_channels,
+    SinkStream* AcquireSinkStream(Host& system, u32 system_channels,
                                   const std::string& name, StreamType type) override;
 
     /**
@@ -96,12 +96,20 @@ private:
  */
 std::vector<std::string> ListCubebSinkDevices(bool capture);
 
+// REVERSION - function GetCubebLatency() reintroduced from EA-3833 - DIABLO 3 FIX
+/**
+ * Get the reported latency for this sink.
+ *
+ * @return Minimum latency for this sink.
+ */
+u32 GetCubebLatency();
+
 /**
  * Check if this backend is suitable for use.
  * Checks if enabled, its latency, whether it opens successfully, etc.
  *
  * @return True is this backend is suitable, false otherwise.
  */
-bool IsCubebSuitable();
+// bool IsCubebSuitable(); // REVERTED BACK TO GetCubebLatency() FROM 3833
 
 } // namespace AudioCore::Sink

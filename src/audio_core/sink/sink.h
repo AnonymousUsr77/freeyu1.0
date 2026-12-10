@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -6,16 +9,13 @@
 #include <memory>
 #include <string>
 
+#include "audio_core/host.h"
 #include "audio_core/sink/sink_stream.h"
 #include "common/common_types.h"
 
 namespace Common {
 class Event;
 }
-namespace Core {
-class System;
-}
-
 namespace AudioCore::Sink {
 
 constexpr char auto_device_name[] = "auto";
@@ -51,7 +51,7 @@ public:
      *
      * @return A pointer to the created SinkStream
      */
-    virtual SinkStream* AcquireSinkStream(Core::System& system, u32 system_channels,
+    virtual SinkStream* AcquireSinkStream(Host& system, u32 system_channels,
                                           const std::string& name, StreamType type) = 0;
 
     /**
@@ -96,6 +96,8 @@ public:
     }
 
 protected:
+    /// Master volume, persists stream lifetimes
+    f32 device_volume{1.0f};
     /// Number of device channels supported by the hardware
     u32 device_channels{2};
     /// Number of channels the game is sending

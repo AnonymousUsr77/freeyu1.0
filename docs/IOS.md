@@ -1,6 +1,6 @@
 <!--
 SPDX-FileCopyrightText: 2026 freeyu contributors
-SPDX-License-Identifier: GPL-2.0-or-later
+SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 # iPhone / iPad support: roadmap
@@ -15,8 +15,8 @@ runs on similar hardware:
 
 | Need on iOS                 | What freeyu already has                                        |
 |-----------------------------|----------------------------------------------------------------|
-| ARM64 CPU recompiler        | dynarmic's arm64 backend (via `externals/oaknut`), used on Android |
-| Vulkan on Apple GPUs        | MoltenVK support, already wired up for macOS (`USE_SYSTEM_MOLTENVK`) |
+| ARM64 CPU recompiler        | dynarmic's arm64 backend (`src/dynarmic`), used on Android   |
+| Vulkan on Apple GPUs        | MoltenVK support, already used by the macOS build (`YUZU_USE_BUNDLED_MOLTENVK`) |
 | A non-Qt, touch frontend    | The Android app shows the shape: a thin native layer (`src/android/app/src/main/jni`) driving the shared core |
 | Touch overlay, controllers  | Android overlay logic and the SDL / input_common drivers       |
 
@@ -43,8 +43,8 @@ runs on similar hardware:
 ## Plan
 
 ### Phase 1: macOS on Apple Silicon (closest stepping stone)
-- Get the existing macOS build (Qt frontend, MoltenVK, arm64 dynarmic) to build
-  and boot games on an M-series Mac.
+- Eden, which freeyu is built on, already builds for macOS (Homebrew Clang,
+  bundled MoltenVK). Confirm the freeyu build boots games on an M-series Mac.
 - Add a macOS job to `.github/workflows/build.yml`.
 - This proves the CPU and GPU path that iOS will reuse, with none of the
   iOS restrictions.
@@ -54,8 +54,8 @@ runs on similar hardware:
   core, video_core, audio_core, input_common, hid_core and shader_recompiler as
   static libraries; switch off Qt, the SDL frontend, libusb, the web service and
   the room server.
-- Get the dependencies through vcpkg's `arm64-ios` triplet (boost, fmt, lz4,
-  zstd, opus, ffmpeg …) and bundle MoltenVK as an xcframework.
+- Build the dependencies for iOS through CPMUtil (`cpmfile.json`), the way the
+  Android build bundles them, and bundle MoltenVK as an xcframework.
 - Add an iOS build to CI that only compiles, to stop regressions.
 
 ### Phase 3: a minimal app
@@ -82,6 +82,6 @@ runs on similar hardware:
 Phase 1 needs a Mac with Apple Silicon and Xcode. Once one is available, the
 first concrete tasks are:
 
-1. Build on macOS with `-DENABLE_QT6=ON` and fix whatever breaks.
+1. Build on macOS following [docs/Build.md](Build.md) and fix whatever breaks.
 2. Boot a homebrew title, then a commercial game you have dumped yourself.
 3. Commit the macOS CI job.

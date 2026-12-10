@@ -1,11 +1,13 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
-#include <compare>
 #include <type_traits>
-#include <fmt/format.h>
+#include <format>
 
 #include "common/common_types.h"
 
@@ -30,8 +32,8 @@ public:
 
     // Arithmetic operators.
     template <typename I>
+        requires std::is_integral_v<I>
     constexpr inline TypedAddress operator+(I rhs) const {
-        static_assert(std::is_integral_v<I>);
         return m_address + rhs;
     }
 
@@ -48,8 +50,8 @@ public:
     }
 
     template <typename I>
+        requires std::is_integral_v<I>
     constexpr inline TypedAddress operator-(I rhs) const {
-        static_assert(std::is_integral_v<I>);
         return m_address - rhs;
     }
 
@@ -66,15 +68,15 @@ public:
     }
 
     template <typename I>
+        requires std::is_integral_v<I>
     constexpr inline TypedAddress operator+=(I rhs) {
-        static_assert(std::is_integral_v<I>);
         m_address += rhs;
         return *this;
     }
 
     template <typename I>
+        requires std::is_integral_v<I>
     constexpr inline TypedAddress operator-=(I rhs) {
-        static_assert(std::is_integral_v<I>);
         m_address -= rhs;
         return *this;
     }
@@ -89,8 +91,8 @@ public:
     }
 
     template <typename I>
+        requires std::is_integral_v<I>
     constexpr inline TypedAddress operator|=(I rhs) {
-        static_assert(std::is_integral_v<I>);
         m_address |= rhs;
         return *this;
     }
@@ -257,35 +259,35 @@ constexpr inline uint64_t GetInteger(Common::TypedAddress<Virtual, T> address) {
 }
 
 template <>
-struct fmt::formatter<Common::PhysicalAddress> {
-    constexpr auto parse(fmt::format_parse_context& ctx) {
+struct std::formatter<Common::PhysicalAddress> {
+    constexpr auto parse(std::format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Common::PhysicalAddress& addr, FormatContext& ctx) {
-        return fmt::format_to(ctx.out(), "{:#x}", static_cast<u64>(addr.GetValue()));
+    auto format(const Common::PhysicalAddress& addr, FormatContext& ctx) const {
+        return std::format_to(ctx.out(), "{:#x}", static_cast<u64>(addr.GetValue()));
     }
 };
 
 template <>
-struct fmt::formatter<Common::ProcessAddress> {
-    constexpr auto parse(fmt::format_parse_context& ctx) {
+struct std::formatter<Common::ProcessAddress> {
+    constexpr auto parse(std::format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Common::ProcessAddress& addr, FormatContext& ctx) {
-        return fmt::format_to(ctx.out(), "{:#x}", static_cast<u64>(addr.GetValue()));
+    auto format(const Common::ProcessAddress& addr, FormatContext& ctx) const {
+        return std::format_to(ctx.out(), "{:#x}", static_cast<u64>(addr.GetValue()));
     }
 };
 
 template <>
-struct fmt::formatter<Common::VirtualAddress> {
-    constexpr auto parse(fmt::format_parse_context& ctx) {
+struct std::formatter<Common::VirtualAddress> {
+    constexpr auto parse(std::format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Common::VirtualAddress& addr, FormatContext& ctx) {
-        return fmt::format_to(ctx.out(), "{:#x}", static_cast<u64>(addr.GetValue()));
+    auto format(const Common::VirtualAddress& addr, FormatContext& ctx) const {
+        return std::format_to(ctx.out(), "{:#x}", static_cast<u64>(addr.GetValue()));
     }
 };
 

@@ -1,13 +1,16 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <bitset>
+#include <bit>
+#include <format>
+#include <numeric>
 
-#include <fmt/format.h>
-
-#include "common/bit_cast.h"
 #include "common/bit_field.h"
 #include "common/common_types.h"
 #include "shader_recompiler/exception.h"
@@ -157,21 +160,21 @@ auto FormatTo(FormatContext& ctx, Id id) {
     }
     if constexpr (scalar) {
         if (id.is_null != 0) {
-            return fmt::format_to(ctx.out(), "{}", id.is_long != 0 ? "DC.x" : "RC.x");
+            return std::format_to(ctx.out(), "{}", id.is_long != 0 ? "DC.x" : "RC.x");
         }
         if (id.is_long != 0) {
-            return fmt::format_to(ctx.out(), "D{}.x", id.index.Value());
+            return std::format_to(ctx.out(), "D{}.x", id.index.Value());
         } else {
-            return fmt::format_to(ctx.out(), "R{}.x", id.index.Value());
+            return std::format_to(ctx.out(), "R{}.x", id.index.Value());
         }
     } else {
         if (id.is_null != 0) {
-            return fmt::format_to(ctx.out(), "{}", id.is_long != 0 ? "DC" : "RC");
+            return std::format_to(ctx.out(), "{}", id.is_long != 0 ? "DC" : "RC");
         }
         if (id.is_long != 0) {
-            return fmt::format_to(ctx.out(), "D{}", id.index.Value());
+            return std::format_to(ctx.out(), "D{}", id.index.Value());
         } else {
-            return fmt::format_to(ctx.out(), "R{}", id.index.Value());
+            return std::format_to(ctx.out(), "R{}", id.index.Value());
         }
     }
 }
@@ -179,23 +182,23 @@ auto FormatTo(FormatContext& ctx, Id id) {
 } // namespace Shader::Backend::GLASM
 
 template <>
-struct fmt::formatter<Shader::Backend::GLASM::Id> {
+struct std::formatter<Shader::Backend::GLASM::Id> {
     constexpr auto parse(format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(Shader::Backend::GLASM::Id id, FormatContext& ctx) {
+    auto format(Shader::Backend::GLASM::Id id, FormatContext& ctx) const {
         return Shader::Backend::GLASM::FormatTo<true>(ctx, id);
     }
 };
 
 template <>
-struct fmt::formatter<Shader::Backend::GLASM::Register> {
+struct std::formatter<Shader::Backend::GLASM::Register> {
     constexpr auto parse(format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Shader::Backend::GLASM::Register& value, FormatContext& ctx) {
+    auto format(const Shader::Backend::GLASM::Register& value, FormatContext& ctx) const {
         if (value.type != Shader::Backend::GLASM::Type::Register) {
             throw Shader::InvalidArgument("Register value type is not register");
         }
@@ -204,12 +207,12 @@ struct fmt::formatter<Shader::Backend::GLASM::Register> {
 };
 
 template <>
-struct fmt::formatter<Shader::Backend::GLASM::ScalarRegister> {
+struct std::formatter<Shader::Backend::GLASM::ScalarRegister> {
     constexpr auto parse(format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Shader::Backend::GLASM::ScalarRegister& value, FormatContext& ctx) {
+    auto format(const Shader::Backend::GLASM::ScalarRegister& value, FormatContext& ctx) const {
         if (value.type != Shader::Backend::GLASM::Type::Register) {
             throw Shader::InvalidArgument("Register value type is not register");
         }
@@ -218,19 +221,19 @@ struct fmt::formatter<Shader::Backend::GLASM::ScalarRegister> {
 };
 
 template <>
-struct fmt::formatter<Shader::Backend::GLASM::ScalarU32> {
+struct std::formatter<Shader::Backend::GLASM::ScalarU32> {
     constexpr auto parse(format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Shader::Backend::GLASM::ScalarU32& value, FormatContext& ctx) {
+    auto format(const Shader::Backend::GLASM::ScalarU32& value, FormatContext& ctx) const {
         switch (value.type) {
         case Shader::Backend::GLASM::Type::Void:
             break;
         case Shader::Backend::GLASM::Type::Register:
             return Shader::Backend::GLASM::FormatTo<true>(ctx, value.id);
         case Shader::Backend::GLASM::Type::U32:
-            return fmt::format_to(ctx.out(), "{}", value.imm_u32);
+            return std::format_to(ctx.out(), "{}", value.imm_u32);
         case Shader::Backend::GLASM::Type::U64:
             break;
         }
@@ -239,19 +242,19 @@ struct fmt::formatter<Shader::Backend::GLASM::ScalarU32> {
 };
 
 template <>
-struct fmt::formatter<Shader::Backend::GLASM::ScalarS32> {
+struct std::formatter<Shader::Backend::GLASM::ScalarS32> {
     constexpr auto parse(format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Shader::Backend::GLASM::ScalarS32& value, FormatContext& ctx) {
+    auto format(const Shader::Backend::GLASM::ScalarS32& value, FormatContext& ctx) const {
         switch (value.type) {
         case Shader::Backend::GLASM::Type::Void:
             break;
         case Shader::Backend::GLASM::Type::Register:
             return Shader::Backend::GLASM::FormatTo<true>(ctx, value.id);
         case Shader::Backend::GLASM::Type::U32:
-            return fmt::format_to(ctx.out(), "{}", static_cast<s32>(value.imm_u32));
+            return std::format_to(ctx.out(), "{}", static_cast<s32>(value.imm_u32));
         case Shader::Backend::GLASM::Type::U64:
             break;
         }
@@ -260,19 +263,19 @@ struct fmt::formatter<Shader::Backend::GLASM::ScalarS32> {
 };
 
 template <>
-struct fmt::formatter<Shader::Backend::GLASM::ScalarF32> {
+struct std::formatter<Shader::Backend::GLASM::ScalarF32> {
     constexpr auto parse(format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Shader::Backend::GLASM::ScalarF32& value, FormatContext& ctx) {
+    auto format(const Shader::Backend::GLASM::ScalarF32& value, FormatContext& ctx) const {
         switch (value.type) {
         case Shader::Backend::GLASM::Type::Void:
             break;
         case Shader::Backend::GLASM::Type::Register:
             return Shader::Backend::GLASM::FormatTo<true>(ctx, value.id);
         case Shader::Backend::GLASM::Type::U32:
-            return fmt::format_to(ctx.out(), "{}", Common::BitCast<f32>(value.imm_u32));
+            return std::format_to(ctx.out(), "{}", std::bit_cast<f32>(value.imm_u32));
         case Shader::Backend::GLASM::Type::U64:
             break;
         }
@@ -281,12 +284,12 @@ struct fmt::formatter<Shader::Backend::GLASM::ScalarF32> {
 };
 
 template <>
-struct fmt::formatter<Shader::Backend::GLASM::ScalarF64> {
+struct std::formatter<Shader::Backend::GLASM::ScalarF64> {
     constexpr auto parse(format_parse_context& ctx) {
         return ctx.begin();
     }
     template <typename FormatContext>
-    auto format(const Shader::Backend::GLASM::ScalarF64& value, FormatContext& ctx) {
+    auto format(const Shader::Backend::GLASM::ScalarF64& value, FormatContext& ctx) const {
         switch (value.type) {
         case Shader::Backend::GLASM::Type::Void:
             break;
@@ -295,7 +298,7 @@ struct fmt::formatter<Shader::Backend::GLASM::ScalarF64> {
         case Shader::Backend::GLASM::Type::U32:
             break;
         case Shader::Backend::GLASM::Type::U64:
-            return fmt::format_to(ctx.out(), "{}", Common::BitCast<f64>(value.imm_u64));
+            return std::format_to(ctx.out(), "{}", std::bit_cast<f64>(value.imm_u64));
         }
         throw Shader::InvalidArgument("Invalid value type {}", value.type);
     }

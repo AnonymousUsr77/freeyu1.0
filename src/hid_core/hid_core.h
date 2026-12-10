@@ -1,12 +1,21 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
+#include <atomic>
 #include <memory>
+#include <mutex>
 
 #include "common/common_funcs.h"
 #include "hid_core/hid_types.h"
+
+namespace Kernel {
+class KernelCore;
+}
 
 namespace Core::HID {
 class EmulatedConsole;
@@ -16,13 +25,10 @@ class EmulatedDevices;
 
 namespace Core::HID {
 
-class HIDCore {
+class HIDCore : Common::NonCopyable, Common::NonMoveable {
 public:
-    explicit HIDCore();
+    explicit HIDCore(Kernel::KernelCore& kernel);
     ~HIDCore();
-
-    FREEYU_NON_COPYABLE(HIDCore);
-    FREEYU_NON_MOVEABLE(HIDCore);
 
     EmulatedController* GetEmulatedController(NpadIdType npad_id_type);
     const EmulatedController* GetEmulatedController(NpadIdType npad_id_type) const;
@@ -38,6 +44,10 @@ public:
 
     void SetSupportedStyleTag(NpadStyleTag style_tag);
     NpadStyleTag GetSupportedStyleTag() const;
+
+    /// How the running game holds a single Joy-Con: sideways (horizontal) or upright (the default)
+    void SetJoyHoldHorizontal(bool horizontal);
+    bool IsJoyHoldHorizontal() const;
 
     /// Counts the connected players from P1-P8
     s8 GetPlayerCount() const;
@@ -69,7 +79,9 @@ public:
     /// Number of emulated controllers
     static constexpr std::size_t available_controllers{10};
 
-private:
+    /// Reloads come from the HID service (starting a game) and the frontend (settings, the
+    /// console modes): one at a time, or two threads rebuild the same controllers
+    std::mutex reload_mutex;
     std::unique_ptr<EmulatedController> player_1;
     std::unique_ptr<EmulatedController> player_2;
     std::unique_ptr<EmulatedController> player_3;
@@ -82,7 +94,9 @@ private:
     std::unique_ptr<EmulatedController> handheld;
     std::unique_ptr<EmulatedConsole> console;
     std::unique_ptr<EmulatedDevices> devices;
+    Kernel::KernelCore& kernel;
     NpadStyleTag supported_style_tag{NpadStyleSet::All};
+    std::atomic<bool> joy_hold_horizontal{false};
     NpadIdType last_active_controller{NpadIdType::Handheld};
 };
 

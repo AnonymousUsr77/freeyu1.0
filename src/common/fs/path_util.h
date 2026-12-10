@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -10,8 +13,8 @@
 
 namespace Common::FS {
 
-enum class FreeyuPath {
-    FreeyuDir,        // Where freeyu stores its data.
+enum class EdenPath {
+    EdenDir,        // Where yuzu stores its data.
     AmiiboDir,      // Where Amiibo backups are stored.
     CacheDir,       // Where cached filesystem data is stored.
     ConfigDir,      // Where config files are stored.
@@ -20,13 +23,39 @@ enum class FreeyuPath {
     KeysDir,        // Where key files are stored.
     LoadDir,        // Where cheat/mod files are stored.
     LogDir,         // Where log files are stored.
+    LosslessDir,    // Where the user-supplied Lossless Scaling library is stored.
     NANDDir,        // Where the emulated NAND is stored.
     PlayTimeDir,    // Where play time data is stored.
-    ScreenshotsDir, // Where freeyu screenshots are stored.
+    PostPresetDir,
+    PostShaderDir,  // Where user post-processing shaders are stored.
+    SaveDir,        // Where save data is stored.
+    ScreenshotsDir, // Where yuzu screenshots are stored.
     SDMCDir,        // Where the emulated SDMC is stored.
     ShaderDir,      // Where shaders are stored.
     TASDir,         // Where TAS scripts are stored.
     IconsDir,       // Where Icons for Windows shortcuts are stored.
+};
+
+// migration/compat dirs
+enum EmuPath {
+    CitronDir,
+    CitronConfigDir,
+    CitronCacheDir,
+
+    SudachiDir,
+    SudachiConfigDir,
+    SudachiCacheDir,
+
+    YuzuDir,
+    YuzuConfigDir,
+    YuzuCacheDir,
+
+    SuyuDir,
+    SuyuConfigDir,
+    SuyuCacheDir,
+
+    // used exclusively for save data linking
+    RyujinxDir,
 };
 
 /**
@@ -193,44 +222,74 @@ template <typename Path>
 void SetAppDirectory(const std::string& app_directory);
 
 /**
- * Gets the filesystem path associated with the FreeyuPath enum.
+ * Gets the filesystem path associated with the EdenPath enum.
  *
- * @param freeyu_path FreeyuPath enum
+ * @param eden_path EdenPath enum
  *
- * @returns The filesystem path associated with the FreeyuPath enum.
+ * @returns The filesystem path associated with the EdenPath enum.
  */
-[[nodiscard]] const std::filesystem::path& GetFreeyuPath(FreeyuPath freeyu_path);
+[[nodiscard]] const std::filesystem::path& GetEdenPath(EdenPath eden_path);
 
 /**
- * Gets the filesystem path associated with the FreeyuPath enum as a UTF-8 encoded std::string.
+ * Gets the filesystem path associated with the LegacyPath enum.
  *
- * @param freeyu_path FreeyuPath enum
+ * @param legacy_path LegacyPath enum
  *
- * @returns The filesystem path associated with the FreeyuPath enum as a UTF-8 encoded std::string.
+ * @returns The filesystem path associated with the LegacyPath enum.
  */
-[[nodiscard]] std::string GetFreeyuPathString(FreeyuPath freeyu_path);
+[[nodiscard]] const std::filesystem::path& GetLegacyPath(EmuPath legacy_path);
 
 /**
- * Sets a new filesystem path associated with the FreeyuPath enum.
+ * Gets the filesystem path associated with the EdenPath enum as a UTF-8 encoded std::string.
+ *
+ * @param eden_path EdenPath enum
+ *
+ * @returns The filesystem path associated with the EdenPath enum as a UTF-8 encoded std::string.
+ */
+[[nodiscard]] std::string GetEdenPathString(EdenPath eden_path);
+
+/**
+ * Gets the filesystem path associated with the LegacyPath enum as a UTF-8 encoded std::string.
+ *
+ * @param legacy_path LegacyPath enum
+ *
+ * @returns The filesystem path associated with the LegacyPath enum as a UTF-8 encoded std::string.
+ */
+[[nodiscard]] std::string GetLegacyPathString(EmuPath legacy_path);
+
+/**
+ * Sets a new filesystem path associated with the EdenPath enum.
  * If the filesystem object at new_path is not a directory, this function will not do anything.
  *
- * @param freeyu_path FreeyuPath enum
+ * @param eden_path EdenPath enum
  * @param new_path New filesystem path
  */
-void SetFreeyuPath(FreeyuPath freeyu_path, const std::filesystem::path& new_path);
+void SetEdenPath(EdenPath eden_path, const std::filesystem::path& new_path);
+
+/**
+ * Creates all necessary freeyu paths in the filesystem.
+ */
+void CreateEdenPaths();
 
 #ifdef _WIN32
 template <typename Path>
-void SetFreeyuPath(FreeyuPath freeyu_path, const Path& new_path) {
+void SetEdenPath(EdenPath eden_path, const Path& new_path) {
     if constexpr (IsChar<typename Path::value_type>) {
-        SetFreeyuPath(freeyu_path, ToU8String(new_path));
+        SetEdenPath(eden_path, ToU8String(new_path));
     } else {
-        SetFreeyuPath(freeyu_path, std::filesystem::path{new_path});
+        SetEdenPath(eden_path, std::filesystem::path{new_path});
     }
 }
 #endif
 
 #ifdef _WIN32
+
+/**
+ * Gets the path to the executable of the current process.
+ *
+ * @returns The path to the executable of the current process.
+ */
+[[nodiscard]] std::filesystem::path GetExePath();
 
 /**
  * Gets the path of the directory containing the executable of the current process.
@@ -257,14 +316,14 @@ void SetFreeyuPath(FreeyuPath freeyu_path, const Path& new_path) {
 [[nodiscard]] std::filesystem::path GetHomeDirectory();
 
 /**
- * Gets the relevant paths for freeyu to store its data based on the given XDG environment variable.
+ * Gets the relevant paths for yuzu to store its data based on the given XDG environment variable.
  * See https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html
  * Defaults to $HOME/.local/share for main application data,
  * $HOME/.cache for cached data, and $HOME/.config for configuration files.
  *
  * @param env_name XDG environment variable name
  *
- * @returns The path where freeyu should store its data.
+ * @returns The path where yuzu should store its data.
  */
 [[nodiscard]] std::filesystem::path GetDataDirectory(const std::string& env_name);
 
@@ -288,15 +347,16 @@ enum class DirectorySeparator {
 };
 
 // Splits the path on '/' or '\' and put the components into a vector
-// i.e. "C:\Users\Freeyu\Documents\save.bin" becomes {"C:", "Users", "Freeyu", "Documents", "save.bin" }
+// i.e. "C:\Users\Yuzu\Documents\save.bin" becomes {"C:", "Users", "Yuzu", "Documents", "save.bin" }
 [[nodiscard]] std::vector<std::string_view> SplitPathComponents(std::string_view filename);
 
 // Splits the path on '/' or '\' and put the components into a vector
-// i.e. "C:\Users\Freeyu\Documents\save.bin" becomes {"C:", "Users", "Freeyu", "Documents", "save.bin" }
+// i.e. "C:\Users\Yuzu\Documents\save.bin" becomes {"C:", "Users", "Yuzu", "Documents", "save.bin" }
 [[nodiscard]] std::vector<std::string> SplitPathComponentsCopy(std::string_view filename);
 
-// Removes trailing slash, makes all '\\' into '/', and removes duplicate '/'. Makes '/' into '\\'
-// depending if directory_separator is BackwardSlash or PlatformDefault and running on windows
+// Normalizes directory separators, removes duplicate and non-root trailing separators, and resolves
+// '.' and '..' components without traversing above the path root. Windows drive and UNC roots are
+// preserved.
 [[nodiscard]] std::string SanitizePath(
     std::string_view path,
     DirectorySeparator directory_separator = DirectorySeparator::ForwardSlash);
@@ -308,9 +368,17 @@ enum class DirectorySeparator {
 [[nodiscard]] std::string_view GetPathWithoutTop(std::string_view path);
 
 // Gets the filename of the path
-[[nodiscard]] std::string_view GetFilename(std::string_view path);
+[[nodiscard]] inline std::string_view GetFilename(const std::string_view path) noexcept {
+    if (auto const name_index = path.find_last_of("\\/"); name_index != std::string_view::npos)
+        return path.substr(name_index + 1);
+    return {};
+}
 
 // Gets the extension of the filename
-[[nodiscard]] std::string_view GetExtensionFromFilename(std::string_view name);
+[[nodiscard]] inline std::string_view GetExtensionFromFilename(const std::string_view name) noexcept {
+    if (auto const index = name.rfind('.'); index != std::string_view::npos)
+        return name.substr(index + 1);
+    return {};
+}
 
 } // namespace Common::FS

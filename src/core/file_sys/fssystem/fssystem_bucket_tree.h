@@ -1,9 +1,13 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <mutex>
+#include <type_traits>
 
 #include "common/alignment.h"
 #include "common/common_funcs.h"
@@ -11,15 +15,13 @@
 #include "common/literals.h"
 
 #include "core/file_sys/vfs/vfs.h"
-#include "core/hle/result.h"
+#include "common/result.h"
 
 namespace FileSys {
 
 using namespace Common::Literals;
 
-class BucketTree {
-    FREEYU_NON_COPYABLE(BucketTree);
-    FREEYU_NON_MOVEABLE(BucketTree);
+class BucketTree : Common::NonCopyable, Common::NonMoveable {
 
 public:
     static constexpr u32 Magic = Common::MakeMagic('B', 'K', 'T', 'R');
@@ -40,7 +42,7 @@ public:
         void Format(s32 entry_count);
         Result Verify() const;
     };
-    static_assert(std::is_trivial_v<Header>);
+    static_assert(std::is_trivially_default_constructible_v<Header> && std::is_trivially_copyable_v<Header>);
     static_assert(sizeof(Header) == 0x10);
 
     struct NodeHeader {
@@ -50,7 +52,7 @@ public:
 
         Result Verify(s32 node_index, size_t node_size, size_t entry_size) const;
     };
-    static_assert(std::is_trivial_v<NodeHeader>);
+    static_assert(std::is_trivially_default_constructible_v<NodeHeader> && std::is_trivially_copyable_v<NodeHeader>);
     static_assert(sizeof(NodeHeader) == 0x10);
 
     struct Offsets {
@@ -65,7 +67,7 @@ public:
             return size > 0 && this->start_offset <= offset && size <= (this->end_offset - offset);
         }
     };
-    static_assert(std::is_trivial_v<Offsets>);
+    static_assert(std::is_trivially_default_constructible_v<Offsets> && std::is_trivially_copyable_v<Offsets>);
     static_assert(sizeof(Offsets) == 0x10);
 
     struct OffsetCache {
@@ -122,8 +124,7 @@ public:
     };
 
 private:
-    class NodeBuffer {
-        FREEYU_NON_COPYABLE(NodeBuffer);
+    class NodeBuffer : Common::NonCopyable {
 
     public:
         NodeBuffer() : m_header() {}
@@ -180,7 +181,7 @@ private:
 
         template <typename T>
         T* Get() const {
-            static_assert(std::is_trivial_v<T>);
+            static_assert(std::is_trivially_default_constructible_v<T> && std::is_trivially_copyable_v<T>);
             static_assert(sizeof(T) == sizeof(NodeHeader));
             return reinterpret_cast<T*>(m_header);
         }
@@ -329,9 +330,7 @@ private:
     OffsetCache m_offset_cache;
 };
 
-class BucketTree::Visitor {
-    FREEYU_NON_COPYABLE(Visitor);
-    FREEYU_NON_MOVEABLE(Visitor);
+class BucketTree::Visitor : Common::NonCopyable, Common::NonMoveable {
 
 public:
     constexpr Visitor()
@@ -401,9 +400,9 @@ private:
             s64 end;
             s64 start;
         } info;
-        static_assert(std::is_trivial_v<Info>);
+        static_assert(std::is_trivially_default_constructible_v<Info> && std::is_trivially_copyable_v<Info>);
     };
-    static_assert(std::is_trivial_v<EntrySetHeader>);
+    static_assert(std::is_trivially_default_constructible_v<EntrySetHeader> && std::is_trivially_copyable_v<EntrySetHeader>);
 
     const BucketTree* m_tree;
     BucketTree::Offsets m_offsets;

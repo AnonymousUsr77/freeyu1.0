@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: 2021 yuzu Emulator Project
 // SPDX-FileCopyrightText: 2021 Skyline Team and Contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -6,9 +9,9 @@
 #include <cstdlib>
 #include <cstring>
 
-#include <fmt/format.h>
+#include <format>
 #include "common/assert.h"
-#include "common/logging/log.h"
+#include "common/logging.h"
 #include "common/scope_exit.h"
 #include "core/core.h"
 #include "core/hle/kernel/k_event.h"
@@ -200,7 +203,7 @@ NvResult nvhost_ctrl::IocCtrlEventWait(IocCtrlEventWaitParams& params, bool is_a
             auto& event_ = events[slot];
             if (event_.status.exchange(EventState::Signalling, std::memory_order_acq_rel) ==
                 EventState::Waiting) {
-                event_.kevent->Signal();
+                event_.kevent->Signal(system.Kernel());
             }
             event_.status.store(EventState::Signalled, std::memory_order_release);
         });
@@ -289,7 +292,7 @@ NvResult nvhost_ctrl::IocCtrlClearEventWait(IocCtrlEventClearParams& params) {
     }
     event.fails++;
     event.status.store(EventState::Cancelled, std::memory_order_release);
-    event.kevent->Clear();
+    event.kevent->Clear(system.Kernel());
 
     return NvResult::Success;
 }
@@ -329,7 +332,7 @@ void nvhost_ctrl::CreateNvEvent(u32 event_id) {
     ASSERT(!event.kevent);
     ASSERT(!event.registered);
     ASSERT(!event.IsBeingUsed());
-    event.kevent = events_interface.CreateEvent(fmt::format("NVCTRL::NvEvent_{}", event_id));
+    event.kevent = events_interface.CreateEvent(std::format("NVCTRL::NvEvent_{}", event_id));
     event.status = EventState::Available;
     event.registered = true;
     const u64 mask = 1ULL << event_id;

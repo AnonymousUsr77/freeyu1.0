@@ -1,8 +1,13 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
+#include <type_traits>
+#include <cstddef>
 #include "core/file_sys/fssystem/fssystem_compression_common.h"
 #include "core/file_sys/fssystem/fssystem_nca_header.h"
 #include "core/file_sys/vfs/vfs.h"
@@ -49,12 +54,12 @@ struct NcaCryptoConfiguration {
     bool is_plaintext_header_available;
     bool is_available_sw_key;
 };
-static_assert(std::is_trivial_v<NcaCryptoConfiguration>);
+static_assert(std::is_trivially_default_constructible_v<NcaCryptoConfiguration> && std::is_trivially_copyable_v<NcaCryptoConfiguration>);
 
 struct NcaCompressionConfiguration {
     GetDecompressorFunction get_decompressor;
 };
-static_assert(std::is_trivial_v<NcaCompressionConfiguration>);
+static_assert(std::is_trivially_default_constructible_v<NcaCompressionConfiguration> && std::is_trivially_copyable_v<NcaCompressionConfiguration>);
 
 constexpr inline s32 KeyAreaEncryptionKeyCount =
     NcaCryptoConfiguration::KeyAreaEncryptionKeyIndexCount *
@@ -87,9 +92,7 @@ constexpr inline s32 GetKeyTypeValue(u8 key_index, u8 key_generation) {
     return NcaCryptoConfiguration::KeyAreaEncryptionKeyIndexCount * key_generation + key_index;
 }
 
-class NcaReader {
-    FREEYU_NON_COPYABLE(NcaReader);
-    FREEYU_NON_MOVEABLE(NcaReader);
+class NcaReader : Common::NonCopyable, Common::NonMoveable {
 
 public:
     NcaReader();
@@ -99,6 +102,7 @@ public:
                       const NcaCompressionConfiguration& compression_cfg);
 
     VirtualFile GetSharedBodyStorage();
+    VirtualFile GetStorage() const { return m_body_storage; }
     u32 GetMagic() const;
     NcaHeader::DistributionType GetDistributionType() const;
     NcaHeader::ContentType GetContentType() const;
@@ -153,9 +157,7 @@ private:
     GetDecompressorFunction m_get_decompressor;
 };
 
-class NcaFsHeaderReader {
-    FREEYU_NON_COPYABLE(NcaFsHeaderReader);
-    FREEYU_NON_MOVEABLE(NcaFsHeaderReader);
+class NcaFsHeaderReader : Common::NonCopyable, Common::NonMoveable{
 
 public:
     NcaFsHeaderReader() : m_fs_index(-1) {
@@ -206,9 +208,7 @@ private:
     s32 m_fs_index;
 };
 
-class NcaFileSystemDriver {
-    FREEYU_NON_COPYABLE(NcaFileSystemDriver);
-    FREEYU_NON_MOVEABLE(NcaFileSystemDriver);
+class NcaFileSystemDriver : Common::NonCopyable, Common::NonMoveable{
 
 public:
     struct StorageContext {
@@ -328,6 +328,10 @@ private:
                                   s64 offset, const NcaAesCtrUpperIv& upper_iv,
                                   const NcaPatchInfo& patch_info,
                                   const NcaMetaDataHashDataInfo& meta_data_hash_data_info);
+
+
+    Result CreateSha3Storage(VirtualFile* out, VirtualFile base_storage,
+                             const NcaFsHeader::HashData::HierarchicalSha256Data& hash_data);
 
     Result CreateSha256Storage(VirtualFile* out, VirtualFile base_storage,
                                const NcaFsHeader::HashData::HierarchicalSha256Data& sha256_data);

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -7,7 +10,7 @@
 #include <mutex>
 #include <optional>
 #include <span>
-#include <unordered_map>
+#include "common/container/unordered_map.h"
 #include <utility>
 
 #include "common/assert.h"
@@ -106,6 +109,9 @@ public:
 
     bool HasUncommittedFlushes() const;
 
+    /// Returns true when counter reports are queued that no fence has picked up yet
+    bool HasUnfencedReports() const;
+
     bool ShouldWaitAsyncFlushes();
 
     void PopAsyncFlushes();
@@ -152,12 +158,12 @@ protected:
                 const auto in_range2 = [&](const std::pair<u32, QueryLocation>& pair) {
                     return in_range(pair.first);
                 };
-                std::erase_if(contents, in_range2);
+                erase_if(contents, in_range2);
             }
         }
     }
 
-    using ContentCache = std::unordered_map<u64, std::unordered_map<u32, QueryLocation>>;
+    using ContentCache = ::Common::unordered_map<u64, ::Common::unordered_map<u32, QueryLocation>>;
 
     void InvalidateQuery(QueryLocation location);
     bool IsQueryDirty(QueryLocation location);
@@ -165,7 +171,7 @@ protected:
     void RequestGuestHostSync();
     void UnregisterPending();
 
-    std::unordered_map<u64, std::unordered_map<u32, QueryLocation>> cached_queries;
+    ::Common::unordered_map<u64, ::Common::unordered_map<u32, QueryLocation>> cached_queries;
     std::mutex cache_mutex;
 
     struct QueryCacheBaseImpl;

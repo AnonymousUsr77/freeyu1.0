@@ -1,8 +1,12 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
+#include <type_traits>
 #include "common/common_funcs.h"
 
 namespace FileSys {
@@ -35,7 +39,7 @@ struct HashSalt {
 
     std::array<u8, Size> value;
 };
-static_assert(std::is_trivial_v<HashSalt>);
+static_assert(std::is_trivially_default_constructible_v<HashSalt> && std::is_trivially_copyable_v<HashSalt>);
 static_assert(sizeof(HashSalt) == HashSalt::Size);
 
 constexpr inline size_t IntegrityMinLayerCount = 2;

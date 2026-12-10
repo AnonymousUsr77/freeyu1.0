@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -7,17 +10,14 @@
 #include <string_view>
 #include <vector>
 
+#include "audio_core/host.h"
 #include "audio_core/sink/sink.h"
 #include "audio_core/sink/sink_stream.h"
-
-namespace Core {
-class System;
-} // namespace Core
 
 namespace AudioCore::Sink {
 class NullSinkStreamImpl final : public SinkStream {
 public:
-    explicit NullSinkStreamImpl(Core::System& system_, StreamType type_)
+    explicit NullSinkStreamImpl(Host& system_, StreamType type_)
         : SinkStream{system_, type_} {}
     ~NullSinkStreamImpl() override {}
     void AppendBuffer(SinkBuffer&, std::span<s16>) override {}
@@ -34,10 +34,11 @@ public:
     explicit NullSink(std::string_view) {}
     ~NullSink() override = default;
 
-    SinkStream* AcquireSinkStream(Core::System& system, u32, const std::string&,
+    SinkStream* AcquireSinkStream(Host& system, u32, const std::string&,
                                   StreamType type) override {
         if (null_sink == nullptr) {
             null_sink = std::make_unique<NullSinkStreamImpl>(system, type);
+            null_sink->SetDeviceVolume(device_volume);
         }
         return null_sink.get();
     }
@@ -45,9 +46,14 @@ public:
     void CloseStream(SinkStream*) override {}
     void CloseStreams() override {}
     f32 GetDeviceVolume() const override {
-        return 1.0f;
+        return device_volume;
     }
-    void SetDeviceVolume(f32 volume) override {}
+    void SetDeviceVolume(f32 volume) override {
+        device_volume = volume;
+        if (null_sink != nullptr) {
+            null_sink->SetDeviceVolume(volume);
+        }
+    }
     void SetSystemVolume(f32 volume) override {}
 
 private:

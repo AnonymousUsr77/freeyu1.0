@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -11,7 +14,7 @@
 
 #include "audio_buffer.h"
 #include "audio_core/device/device_session.h"
-#include "core/core_timing.h"
+#include "audio_core/host.h"
 
 namespace AudioCore {
 
@@ -51,7 +54,7 @@ public:
      */
     void RegisterBuffers(boost::container::static_vector<AudioBuffer, N>& out_buffers) {
         std::scoped_lock l{lock};
-        const s32 to_register{std::min(std::min(appended_count, BufferAppendLimit),
+        const s32 to_register{(std::min)((std::min)(appended_count, BufferAppendLimit),
                                        BufferAppendLimit - registered_count)};
 
         for (s32 i = 0; i < to_register; i++) {
@@ -94,7 +97,7 @@ public:
      *
      * @return If any buffer was released.
      */
-    bool ReleaseBuffers(const Core::Timing::CoreTiming& core_timing, const DeviceSession& session,
+    bool ReleaseBuffers(Host& core_timing, const DeviceSession& session,
                         bool force) {
         std::scoped_lock l{lock};
         bool buffer_released{false};
@@ -110,7 +113,9 @@ public:
                 break;
             }
 
-            ReleaseBuffer(index, core_timing.GetGlobalTimeNs().count());
+            session.ReleaseBuffer(buffers[index]);
+
+            ReleaseBuffer(index, core_timing.GlobalTimeNs().count());
             buffer_released = true;
         }
 
@@ -175,7 +180,7 @@ public:
         }
 
         size_t buffers_to_flush{
-            std::min(static_cast<u32>(registered_count + appended_count), max_buffers)};
+            (std::min)(static_cast<u32>(registered_count + appended_count), max_buffers)};
         if (buffers_to_flush == 0) {
             return 0;
         }

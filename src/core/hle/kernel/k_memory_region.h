@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -13,13 +16,11 @@ namespace Kernel {
 
 class KMemoryRegionAllocator;
 
-class KMemoryRegion final : public Common::IntrusiveRedBlackTreeBaseNode<KMemoryRegion> {
+class KMemoryRegion final : public Common::IntrusiveRedBlackTreeBaseNode<KMemoryRegion>,
+                            Common::NonMoveable {
     friend class KMemoryRegionTree;
 
 public:
-    FREEYU_NON_COPYABLE(KMemoryRegion);
-    FREEYU_NON_MOVEABLE(KMemoryRegion);
-
     constexpr KMemoryRegion() = default;
     constexpr KMemoryRegion(u64 address, u64 last_address)
         : m_address{address}, m_last_address{last_address} {}
@@ -28,7 +29,7 @@ public:
         : m_address(address), m_last_address(last_address), m_pair_address(pair_address),
           m_attributes(attributes), m_type_id(type_id) {}
     constexpr KMemoryRegion(u64 address, u64 last_address, u32 attributes, u32 type_id)
-        : KMemoryRegion(address, last_address, std::numeric_limits<u64>::max(), attributes,
+        : KMemoryRegion(address, last_address, (std::numeric_limits<u64>::max)(), attributes,
                         type_id) {}
 
     ~KMemoryRegion() = default;
@@ -117,15 +118,12 @@ private:
     u32 m_type_id{};
 };
 
-class KMemoryRegionTree final {
+class KMemoryRegionTree final : Common::NonCopyable, Common::NonMoveable {
 private:
     using TreeType =
         Common::IntrusiveRedBlackTreeBaseTraits<KMemoryRegion>::TreeType<KMemoryRegion>;
 
 public:
-    FREEYU_NON_COPYABLE(KMemoryRegionTree);
-    FREEYU_NON_MOVEABLE(KMemoryRegionTree);
-
     using value_type = TreeType::value_type;
     using size_type = TreeType::size_type;
     using difference_type = TreeType::difference_type;
@@ -325,11 +323,8 @@ private:
     KMemoryRegionAllocator& m_memory_region_allocator;
 };
 
-class KMemoryRegionAllocator final {
+class KMemoryRegionAllocator final : Common::NonCopyable, Common::NonMoveable {
 public:
-    FREEYU_NON_COPYABLE(KMemoryRegionAllocator);
-    FREEYU_NON_MOVEABLE(KMemoryRegionAllocator);
-
     static constexpr size_t MaxMemoryRegions = 200;
 
     constexpr KMemoryRegionAllocator() = default;

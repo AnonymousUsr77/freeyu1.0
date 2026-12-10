@@ -1,10 +1,13 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <array>
-
+#include <type_traits>
 #include "common/common_types.h"
 #include "core/hle/service/psc/time/common.h"
 
@@ -44,7 +47,7 @@ static_assert(offsetof(SharedMemoryStruct, continuous_adjustment_time_points) ==
               "continuous_adjustment_time_points are in the wrong place!");
 static_assert(sizeof(SharedMemoryStruct) == 0x1000,
               "Time's SharedMemoryStruct has the wrong size!");
-static_assert(std::is_trivial_v<SharedMemoryStruct>);
+static_assert(std::is_trivially_default_constructible_v<SharedMemoryStruct> && std::is_trivially_copyable_v<SharedMemoryStruct>);
 
 class SharedMemory {
 public:

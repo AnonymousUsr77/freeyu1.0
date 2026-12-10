@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -10,14 +13,10 @@
 #include "audio_core/adsp/apps/audio_renderer/command_buffer.h"
 #include "audio_core/adsp/apps/audio_renderer/command_list_processor.h"
 #include "audio_core/adsp/mailbox.h"
+#include "audio_core/host.h"
 #include "common/common_types.h"
 #include "common/polyfill_thread.h"
-#include "common/reader_writer_queue.h"
 #include "common/thread.h"
-
-namespace Core {
-class System;
-} // namespace Core
 
 namespace Kernel {
 class KProcess;
@@ -51,7 +50,7 @@ enum Message : u32 {
  */
 class AudioRenderer {
 public:
-    explicit AudioRenderer(Core::System& system, Sink::Sink& sink);
+    explicit AudioRenderer(Host& system, Sink::Sink& sink);
     ~AudioRenderer();
 
     /**
@@ -93,7 +92,7 @@ private:
     void PostDSPClearCommandBuffer() noexcept;
 
     /// Core system
-    Core::System& system;
+    Host& system;
     /// The output sink the AudioRenderer will send samples to
     Sink::Sink& sink;
     /// The active mailbox

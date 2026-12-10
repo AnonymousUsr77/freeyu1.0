@@ -1,14 +1,17 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <cstring>
 #include <sstream>
-#include <fmt/format.h>
+#include <format>
 
 #include "common/fs/file.h"
 #include "common/fs/fs_types.h"
 #include "common/fs/path_util.h"
-#include "common/logging/log.h"
+#include "common/logging.h"
 #include "common/settings.h"
 #include "input_common/drivers/tas_input.h"
 
@@ -82,8 +85,8 @@ void Tas::LoadTasFile(size_t player_index, size_t file_index) {
     commands[player_index].clear();
 
     std::string file = Common::FS::ReadStringFromFile(
-        Common::FS::GetFreeyuPath(Common::FS::FreeyuPath::TASDir) /
-            fmt::format("script{}-{}.txt", file_index, player_index + 1),
+        Common::FS::GetEdenPath(Common::FS::EdenPath::TASDir) /
+            std::format("script{}-{}.txt", file_index, player_index + 1),
         Common::FS::FileType::BinaryFile);
     std::istringstream command_line(file);
     std::string line;
@@ -133,11 +136,11 @@ void Tas::WriteTasFile(std::u8string_view file_name) {
     std::string output_text;
     for (size_t frame = 0; frame < record_commands.size(); frame++) {
         const TASCommand& line = record_commands[frame];
-        output_text += fmt::format("{} {} {} {}\n", frame, WriteCommandButtons(line.buttons),
+        output_text += std::format("{} {} {} {}\n", frame, WriteCommandButtons(line.buttons),
                                    WriteCommandAxis(line.l_axis), WriteCommandAxis(line.r_axis));
     }
 
-    const auto tas_file_name = Common::FS::GetFreeyuPath(Common::FS::FreeyuPath::TASDir) / file_name;
+    const auto tas_file_name = Common::FS::GetEdenPath(Common::FS::EdenPath::TASDir) / file_name;
     const auto bytes_written =
         Common::FS::WriteStringToFile(tas_file_name, Common::FS::FileType::TextFile, output_text);
     if (bytes_written == output_text.size()) {
@@ -282,14 +285,14 @@ std::string Tas::WriteCommandButtons(u64 buttons) const {
     std::string returns;
     for (const auto& [text_button, tas_button] : text_to_tas_button) {
         if ((buttons & static_cast<u64>(tas_button)) != 0) {
-            returns += fmt::format("{};", text_button);
+            returns += std::format("{};", text_button);
         }
     }
     return returns.empty() ? "NONE" : returns;
 }
 
 std::string Tas::WriteCommandAxis(TasAnalog analog) const {
-    return fmt::format("{};{}", analog.x * 32767, analog.y * 32767);
+    return std::format("{};{}", analog.x * 32767, analog.y * 32767);
 }
 
 void Tas::SetTasAxis(const PadIdentifier& identifier, TasAxis axis, f32 value) {

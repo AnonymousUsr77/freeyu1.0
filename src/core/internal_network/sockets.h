@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -8,11 +11,6 @@
 #include <span>
 #include <utility>
 
-#if defined(_WIN32)
-#elif !FREEYU_UNIX
-#error "Platform not implemented"
-#endif
-
 #include "common/common_types.h"
 #include "core/internal_network/network.h"
 
@@ -22,9 +20,9 @@ namespace Network {
 
 struct ProxyPacket;
 
-class SocketBase {
+class SocketBase : Common::NonCopyable, Common::NonMoveable {
 public:
-#ifdef FREEYU_UNIX
+#ifndef _WIN32
     using SOCKET = int;
     static constexpr SOCKET INVALID_SOCKET = -1;
     static constexpr SOCKET SOCKET_ERROR = -1;
@@ -38,9 +36,6 @@ public:
     SocketBase() = default;
     explicit SocketBase(SOCKET fd_) : fd{fd_} {}
     virtual ~SocketBase() = default;
-
-    FREEYU_NON_COPYABLE(SocketBase);
-    FREEYU_NON_MOVEABLE(SocketBase);
 
     virtual Errno Initialize(Domain domain, Type type, Protocol protocol) = 0;
 

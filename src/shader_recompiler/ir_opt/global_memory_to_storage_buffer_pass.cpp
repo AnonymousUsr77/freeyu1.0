@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -363,7 +366,16 @@ std::optional<StorageBufferAddr> Track(const IR::Value& value, const Bias* bias)
         }
         return storage_buffer;
     }};
-    return BreadthFirstSearch(value, pred);
+    // A truth value (a comparison, a select's condition, a flag) carries no pointer: the search
+    // never goes through one, or a constant buffer word that only feeds a comparison could be
+    // taken for the base, and the access would read another buffer
+    const auto stop_at_truth_values{[](IR::Value operand) {
+        if (!operand.IsImmediate() && operand.Type() == IR::Type::U1) {
+            return IR::Value{u32{0}};
+        }
+        return operand;
+    }};
+    return BreadthFirstSearch(value, pred, stop_at_truth_values);
 }
 
 /// Collects the storage buffer used by a global memory instruction and the instruction itself
@@ -372,8 +384,8 @@ void CollectStorageBuffers(IR::Block& block, IR::Inst& inst, StorageInfo& info) 
     // avoid getting false positives
     static constexpr Bias nvn_bias{
         .index = 0,
-        .offset_begin = 0x110,
-        .offset_end = 0x610,
+        .offset_begin = 0x100,
+        .offset_end = 0x700,
         .alignment = 16,
     };
     // Track the low address of the instruction
@@ -545,20 +557,9 @@ void GlobalMemoryToStorageBufferPass(IR::Program& program, const HostTranslateIn
         IR::Block* const block{storage_inst.block};
         IR::Inst* const inst{storage_inst.inst};
         const IR::U32 offset{
-            StorageOffset(*block, *inst, storage_buffer, host_info.min_ssbo_alignment)};
+            StorageOffset(*block, *inst, storage_buffer, u32(host_info.min_ssbo_alignment))};
         Replace(*block, *inst, index, offset);
     }
-}
-
-template <typename Descriptors, typename Descriptor, typename Func>
-static u32 Add(Descriptors& descriptors, const Descriptor& desc, Func&& pred) {
-    // TODO: Handle arrays
-    const auto it{std::ranges::find_if(descriptors, pred)};
-    if (it != descriptors.end()) {
-        return static_cast<u32>(std::distance(descriptors.begin(), it));
-    }
-    descriptors.push_back(desc);
-    return static_cast<u32>(descriptors.size()) - 1;
 }
 
 void JoinStorageInfo(Info& base, Info& source) {
