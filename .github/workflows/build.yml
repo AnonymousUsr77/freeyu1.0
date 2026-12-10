@@ -12,7 +12,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Let a running pull request build (e.g. the APK) finish; a newer push waits in the queue.
+  cancel-in-progress: ${{ github.event_name != 'pull_request' }}
 
 jobs:
   android:
