@@ -70,7 +70,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates git curl xz-utils patch python3 \
+            ca-certificates git curl xz-utils patch python3 build-essential perl file unzip \
             clang clang-tools lld cmake ccache ninja-build pkg-config \
             nasm glslang-tools autoconf libtool jq \
             libgl-dev libglu1-mesa-dev libegl-dev libdrm-dev libx11-dev libxext-dev libxkbcommon-dev libxkbcommon-x11-0 \
