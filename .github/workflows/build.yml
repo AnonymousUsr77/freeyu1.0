@@ -59,24 +59,28 @@ jobs:
           path: freeyu-android-arm64.apk
 
   linux:
-    name: Linux (Clang 20)
+    name: Linux (Clang)
     runs-on: ubuntu-24.04
+    # Eden's code needs a newer C++ standard library than Ubuntu 24.04 has.
+    container: ubuntu:26.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - name: Install dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            clang-20 clang-tools-20 lld-20 libstdc++-14-dev ccache ninja-build pkg-config \
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git curl xz-utils patch python3 \
+            clang clang-tools lld cmake ccache ninja-build pkg-config \
             nasm glslang-tools autoconf libtool jq \
             libgl-dev libglu1-mesa-dev libegl-dev libdrm-dev libx11-dev libxext-dev libxkbcommon-dev libxkbcommon-x11-0 \
             libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
             libxcb-xinerama0 libxcb-xkb1 libwayland-dev libudev-dev libusb-1.0-0-dev \
             libpulse-dev libasound2-dev libhidapi-dev libva-dev libvdpau-dev
-          pip install --user "cmake>=3.31,<4"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/cache@v4
         with:
@@ -90,8 +94,8 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_C_COMPILER=clang-20 \
-            -DCMAKE_CXX_COMPILER=clang++-20 \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
             -DCMAKE_LINKER_TYPE=LLD \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
