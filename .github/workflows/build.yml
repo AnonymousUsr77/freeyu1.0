@@ -71,7 +71,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             clang-20 clang-tools-20 lld-20 libstdc++-14-dev ccache ninja-build pkg-config \
             nasm glslang-tools autoconf libtool jq \
-            libgl-dev libglu1-mesa-dev libegl-dev libxext-dev libxkbcommon-dev libxkbcommon-x11-0 \
+            libgl-dev libglu1-mesa-dev libegl-dev libdrm-dev libx11-dev libxext-dev libxkbcommon-dev libxkbcommon-x11-0 \
             libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
             libxcb-xinerama0 libxcb-xkb1 libwayland-dev libudev-dev libusb-1.0-0-dev \
             libpulse-dev libasound2-dev libhidapi-dev libva-dev libvdpau-dev
